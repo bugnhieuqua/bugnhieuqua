@@ -23,11 +23,11 @@
 
 <!-- REPOS_START -->
 <p align="center">
-  <a href="https://github.com/bugnhieuqua"><img src="./assets/repo-1.svg" alt="NOVIARA" width="49%" /></a>
-  <a href="https://github.com/bugnhieuqua"><img src="./assets/repo-2.svg" alt="GiangSinh" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/LoiChucNoel"><img src="./assets/repo-1.svg" alt="LoiChucNoel" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/COW-AI"><img src="./assets/repo-2.svg" alt="COW-AI" width="49%" /></a>
   <br />
-  <a href="https://github.com/bugnhieuqua"><img src="./assets/repo-3.svg" alt="datahub" width="49%" /></a>
-  <a href="https://github.com/bugnhieuqua"><img src="./assets/repo-4.svg" alt="AI_Chatbot" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/datahub"><img src="./assets/repo-3.svg" alt="datahub" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/GiangSinh"><img src="./assets/repo-4.svg" alt="GiangSinh" width="49%" /></a>
 </p>
 <!-- REPOS_END -->
 

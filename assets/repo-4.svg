@@ -13,13 +13,13 @@
   <g class="wrap">
     <rect x="1" y="1" width="438" height="112" rx="10" fill="#070c08" stroke="#00ff66" stroke-opacity="0.34" stroke-width="1.2" />
     <rect x="2" y="2" width="436" height="3" rx="1.5" fill="#00ff66" opacity="0.55" />
-    <text x="18" y="30" class="reponame">&gt;_ AI_Chatbot</text>
+    <text x="18" y="30" class="reponame">&gt;_ GiangSinh</text>
     <rect x="368" y="16" width="54" height="17" rx="8.5" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.4" stroke-width="0.8" />
     <text x="395" y="28" text-anchor="middle" class="tag">OPEN ↗</text>
-    <text x="18" y="52" class="desc">AI chatbot web application</text>
-    <circle cx="22" cy="95" r="4" fill="#f1e05a" />
-    <text x="32" y="99" class="meta">JavaScript</text>
+    <text x="18" y="52" class="desc">Active project on github.com/bugnhieuqua</text>
+    <circle cx="22" cy="95" r="4" fill="#e34f26" />
+    <text x="32" y="99" class="meta">HTML</text>
     <text x="142" y="99" class="meta">★ 0   ⑂ 0</text>
-    <text x="424" y="99" text-anchor="end" class="meta-muted">Updated 2026-12</text>
+    <text x="424" y="99" text-anchor="end" class="meta-muted">Updated 2026-12-20</text>
   </g>
 </svg>
