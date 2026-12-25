@@ -14,7 +14,7 @@ on:
       - main
 
     paths-ignore:
-      - 'assets/profile.svg'
+      - 'assets/*.svg'
 
 permissions:
   contents: write
@@ -26,23 +26,34 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Install dependencies
         run: pip install pillow requests numpy
-      - name: Generate animated ASCII profile card
+
+      - name: Generate Matrix Pro SVG profile suite
         env:
           GITHUB_LOGIN: bugnhieuqua
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AVATAR_PATH: assets/Thang.png
           OUT_PATH: assets/profile.svg
         run: python scripts/generate_card.py
+
+      - name: Generate GitHub contribution snake
+        uses: Platane/snk@v3
+        with:
+          github_user_name: bugnhieuqua
+          outputs: |
+            assets/github-contribution-grid-snake-dark.svg?palette=github-dark
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/profile.svg
-          git diff --staged --quiet || git commit -m "chore: refresh ascii profile card"
+          git add assets/*.svg
+          git diff --staged --quiet || git commit -m "chore: refresh matrix profile svgs"
           git push

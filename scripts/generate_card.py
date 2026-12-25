@@ -1,73 +1,126 @@
 #!/usr/bin/env python3
 """
-Kali-Linux-terminal-styled neofetch profile SVG generator.
+Matrix-Hacker-styled animated SVG profile suite generator for GitHub README.
 
-Same engine as the original script, but wrapped in a dark terminal window
-(title bar + traffic-light dots) and recolored to match the classic
-Kali look: red "user@host" header/prompt, cyan/blue field values,
-light-blue ASCII art, navy window background.
+Generates 5 cohesive, self-contained animated SVGs in assets/:
+  1. assets/banner.svg   - Animated Matrix rain + glitch neon hero banner
+  2. assets/profile.svg  - Upgraded Neofetch terminal with CRT scanline,
+                           high-contrast ASCII avatar, live GitHub stats,
+                           animated language progress bars & typing prompt
+  3. assets/stack.svg    - Categorized Matrix HUD tech stack & toolkit panel
+  4. assets/projects.svg - Auto-synced 2x2 grid of top/latest GitHub repos
+  5. assets/footer.svg   - Animated multi-layer Matrix neon wave footer
 
 Env vars:
-  GITHUB_LOGIN   - github username to fetch stats for (required)
-  GITHUB_TOKEN   - token with at least public read access (required for live stats)
-  AVATAR_PATH    - optional explicit path to an avatar image
-  OUT_PATH       - output svg path (default: profile.svg)
+  GITHUB_LOGIN   - GitHub username to fetch stats for (default: bugnhieuqua)
+  GITHUB_TOKEN   - Optional token (required for GraphQL contributions total)
+  AVATAR_PATH    - Optional explicit path to an avatar image
+  OUT_PATH       - Output path for main profile SVG (default: assets/profile.svg)
 """
 
-import os
-import sys
-import random
 import glob
+import math
+import os
+import random
+import sys
 from xml.sax.saxutils import escape as xml_escape
 
-random.seed()
+random.seed(42)
 
 LOGIN = os.environ.get("GITHUB_LOGIN", "bugnhieuqua")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 OUT_PATH = os.environ.get("OUT_PATH", "assets/profile.svg")
+ASSETS_DIR = os.path.dirname(OUT_PATH) or "assets"
+
+DISPLAY_NAME = "Nguyễn Đại Thắng"
+BANNER_SUBTITLE = "CS Student  •  3D Web & Interactive Design  •  Unity C# & Software Dev"
+EMAIL = "daithang558@gmail.com"
 
 # ---------------------------------------------------------------------------
-# Field list shown on the right, neofetch-style.
-# Languages & stack are auto-detected from your GitHub repositories.
+# Neofetch profile fields (languages & repos are auto-detected from GitHub).
 # ---------------------------------------------------------------------------
 PROFILE_FIELDS = [
     ("Role", "cs student"),
     ("Focus", "web, 3d & software development"),
     ("Environment", "windows, vscode, visual studio, git"),
     ("Contact.GitHub", f"github.com/{LOGIN}"),
-    ("Contact.Email", "daithang558@gmail.com"),
+    ("Contact.Email", EMAIL),
+]
+
+# Categorized tech stack rendered into assets/stack.svg
+STACK_GROUPS = [
+    ("LANGUAGES", [
+        ("HTML5", "#e34f26"),
+        ("CSS3", "#264de4"),
+        ("JavaScript", "#f7df1e"),
+        ("TypeScript", "#3178c6"),
+        ("C#", "#9b4f96"),
+        ("C++", "#00599c"),
+        ("SQL", "#3ddc84"),
+    ]),
+    ("3D / GAME / WEB", [
+        ("Three.js", "#00ff66"),
+        ("Unity", "#d4f7e2"),
+        ("WebGL", "#39e0d0"),
+        ("Tailwind CSS", "#38bdf8"),
+    ]),
+    ("DATABASES & TOOLS", [
+        ("SQL Server", "#e8384f"),
+        ("PostgreSQL", "#4d8cff"),
+        ("Visual Studio", "#b16cff"),
+        ("VS Code", "#5dc9f2"),
+        ("Git & GitHub", "#3ddc84"),
+        ("Ollama", "#e8fff2"),
+    ]),
 ]
 
 # ---- Matrix Hacker color scheme --------------------------------------------
-BG_COLOR = "#0a0f0a"          # terminal window background (deep matrix black)
-TITLEBAR_COLOR = "#111914"    # title bar strip
-TITLE_TEXT_COLOR = "#5c8a6b"
-ACCENT = "#3ddc84"             # ASCII art color (matrix green)
-HEADER_COLOR = "#00ff66"       # bright matrix green header + prompt
-LABEL_COLOR = "#d4f7e2"        # bold field labels (mint white)
-VALUE_COLOR = "#3ddc84"        # field values (matrix green)
-PALETTE = ["#0a0f0a", "#003b00", "#008f11", "#00ff41",
-           "#3ddc84", "#70f5a8", "#b5f7d2", "#e8fff2"]
+BG_COLOR = "#070c08"           # deep matrix black-green
+CARD_BG = "#0c140e"            # inner card surface
+TITLEBAR_COLOR = "#101a13"     # title bar strip
+TITLE_TEXT_COLOR = "#6ea880"
+ACCENT = "#3ddc84"             # ASCII art & primary green
+NEON = "#00ff66"               # bright matrix neon green
+LABEL_COLOR = "#d9ffe6"        # crisp mint-white labels
+VALUE_COLOR = "#4ef296"        # bright matrix green values
+MUTED_COLOR = "#5b8569"        # secondary muted green
+BORDER_COLOR = "#1a3824"       # subtle dark green border
+PALETTE = [
+    "#070c08", "#003b00", "#008f11", "#00ff41",
+    "#3ddc84", "#70f5a8", "#b5f7d2", "#e8fff2",
+]
 
 PROMPT_COMMANDS = [
-    "cs student",
-    "3d web & software dev",
-    "coding & building things",
+    "cs student @ nghe an",
+    "3d web & unity c# dev",
+    "building interactive things",
 ]
-PROMPT_TYPE_SPEED = 0.08
-PROMPT_DELETE_SPEED = 0.045
-PROMPT_HOLD_TIME = 1.1
-PROMPT_GAP_TIME = 0.4
+PROMPT_TYPE_SPEED = 0.075
+PROMPT_DELETE_SPEED = 0.042
+PROMPT_HOLD_TIME = 1.2
+PROMPT_GAP_TIME = 0.35
 PROMPT_CHAR_W = 9.0
 
-# RAMP = " .:-=+*#%@"
-RAMP = " .:+#@"
-
+RAMP = " .:-=+*#%@"
 CELL_W = 8.4
 CELL_H = 15.0
 ART_COLS = 40
+TITLEBAR_H = 36
 
-TITLEBAR_H = 34
+LANG_COLORS = {
+    "HTML": "#e34f26",
+    "CSS": "#563d7c",
+    "JavaScript": "#f1e05a",
+    "TypeScript": "#3178c6",
+    "C#": "#178600",
+    "C++": "#f34b7d",
+    "Python": "#3572A5",
+    "Java": "#b07219",
+    "Shell": "#89e051",
+    "SQL": "#e38c00",
+    "ShaderLab": "#222c37",
+    "HLSL": "#aace60",
+}
 
 
 def find_avatar():
@@ -82,7 +135,7 @@ def find_avatar():
 
 
 def ascii_rows_from_image(path):
-    from PIL import Image
+    from PIL import Image, ImageEnhance, ImageOps
     import numpy as np
 
     img = Image.open(path).convert("RGBA")
@@ -107,12 +160,16 @@ def ascii_rows_from_image(path):
         ], axis=0)
         bg_color = np.median(corners, axis=0)
         dist = np.sqrt(((rgb - bg_color) ** 2).sum(axis=-1))
-        alpha = np.clip((dist - 42.0) * 6.0, 0, 255)
+        alpha = np.clip((dist - 36.0) * 6.5, 0, 255)
 
     rows = max(1, round(ART_COLS * (CELL_W / CELL_H)))
 
     mask_img = Image.fromarray(alpha.astype(np.uint8), mode="L").resize((ART_COLS, rows), Image.LANCZOS)
-    gray_img = Image.fromarray(rgb.astype(np.uint8)).convert("L").resize((ART_COLS, rows), Image.LANCZOS)
+    gray_raw = Image.fromarray(rgb.astype(np.uint8)).convert("L")
+    gray_raw = ImageOps.autocontrast(gray_raw, cutoff=2)
+    gray_raw = ImageEnhance.Contrast(gray_raw).enhance(1.35)
+    gray_img = gray_raw.resize((ART_COLS, rows), Image.LANCZOS)
+
     mask_px = mask_img.load()
     gray_px = gray_img.load()
 
@@ -121,42 +178,34 @@ def ascii_rows_from_image(path):
         line = []
         for x in range(ART_COLS):
             fg = mask_px[x, y] / 255.0
-            if fg < 0.22:
+            if fg < 0.20:
                 line.append(" ")
                 continue
-            lum = gray_px[x, y] / 255.0
-            idx = min(len(RAMP) - 2, int(lum * (len(RAMP) - 1)))
+            lum = (gray_px[x, y] / 255.0) ** 0.9
+            idx = min(len(RAMP) - 1, max(1, int(lum * len(RAMP))))
             line.append(RAMP[idx])
         out_rows.append("".join(line))
     return out_rows
 
 
 def ascii_rows_dragon():
-    """Procedural Kali-dragon-ish silhouette (stylized, dotted) when no
-    avatar is provided — echoes the curled-tail dragon look of the
-    reference screenshot using the character ramp for shading."""
     rows_n = max(1, round(ART_COLS * (CELL_W / CELL_H)))
-    mid_chars = ":;."
+    mid_chars = ":;.+*"
 
     def in_dragon(x, y):
         nx = (x - ART_COLS * 0.42) / (ART_COLS / 2)
         ny = (y - rows_n * 0.5) / (rows_n / 2)
-        # a loose spiral/curl shape reminiscent of the Kali dragon curve
         r = (nx ** 2 + ny ** 2) ** 0.5
         theta = (nx * 3.4 + ny * 2.1)
         spiral = abs((r * 5.0 - theta) % 2.0 - 1.0) < 0.22
-        body = r < 0.9
-        return spiral and body
+        return spiral and r < 0.9
 
     out_rows = []
     for y in range(rows_n):
         line = []
         for x in range(ART_COLS):
             if in_dragon(x, y):
-                if random.random() < 0.12:
-                    line.append(" ")
-                else:
-                    line.append(random.choice(mid_chars))
+                line.append(" " if random.random() < 0.12 else random.choice(mid_chars))
             else:
                 line.append(" ")
         out_rows.append("".join(line))
@@ -172,7 +221,6 @@ def build_prompt_typing_svg(commands, x, y):
         n = max(1, len(cmd))
         durations.append(n * PROMPT_TYPE_SPEED + PROMPT_HOLD_TIME + n * PROMPT_DELETE_SPEED + PROMPT_GAP_TIME)
     total = sum(durations)
-
     max_w = max(len(c) for c in commands) * PROMPT_CHAR_W
 
     keyframes_css = []
@@ -243,7 +291,6 @@ def build_prompt_typing_svg(commands, x, y):
     )
 
     cursor_svg = f'<rect x="{x:.1f}" y="{y-14:.1f}" width="8" height="16" class="promptcursor" />'
-
     style = "\n      ".join(keyframes_css) + "\n      " + clip_anim_css + "\n      " + cursor_css
     defs = "".join(groups_svg)
     return style, defs, "".join(text_svg), cursor_svg, max_w
@@ -251,8 +298,13 @@ def build_prompt_typing_svg(commands, x, y):
 
 def fetch_github_stats(login, token):
     stats = {
-        "repos": "N/A", "stars": "N/A", "followers": "N/A",
-        "contributions": "N/A", "top_languages": "N/A",
+        "repos": "N/A",
+        "stars": "N/A",
+        "followers": "N/A",
+        "contributions": "N/A",
+        "top_languages": "N/A",
+        "language_breakdown": [],   # list of (lang, pct_float)
+        "featured_repos": [],       # list of dicts for projects.svg
     }
     try:
         import requests
@@ -286,7 +338,24 @@ def fetch_github_stats(login, token):
         own_repos = [r for r in repos if not r.get("fork")]
         stats["stars"] = str(sum(r.get("stargazers_count", 0) for r in own_repos))
 
-        # Auto-detect languages by total code bytes across all owned non-fork repos.
+        # Featured repos (exclude profile repo itself, sort by stars then latest push)
+        showcase = [r for r in own_repos if r.get("name", "").lower() != login.lower()]
+        showcase.sort(
+            key=lambda r: (r.get("stargazers_count", 0), r.get("pushed_at") or ""),
+            reverse=True,
+        )
+        for r in showcase[:4]:
+            pushed = (r.get("pushed_at") or "")[:10]
+            stats["featured_repos"].append({
+                "name": r.get("name", "repo"),
+                "description": (r.get("description") or "").strip(),
+                "language": r.get("language") or "Code",
+                "stars": r.get("stargazers_count", 0),
+                "forks": r.get("forks_count", 0),
+                "updated": pushed,
+            })
+
+        # Auto-detect languages by total code bytes across all owned non-fork repos
         lang_bytes = {}
         for r in own_repos:
             lang_url = r.get("languages_url")
@@ -306,14 +375,16 @@ def fetch_github_stats(login, token):
         if lang_bytes:
             total_bytes = sum(lang_bytes.values())
             top_items = sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)[:5]
-            if total_bytes > len(own_repos):
-                stats["top_languages"] = ", ".join(
-                    f"{lang} {round(cnt / total_bytes * 100)}%" for lang, cnt in top_items
-                )
-            else:
-                stats["top_languages"] = ", ".join(lang for lang, _ in top_items)
+            breakdown = []
+            for lang, cnt in top_items:
+                pct_val = round(cnt / total_bytes * 100, 1) if total_bytes else 0.0
+                breakdown.append((lang, pct_val))
+            stats["language_breakdown"] = breakdown
+            stats["top_languages"] = ", ".join(
+                f"{lang} {round(pct_val)}%" for lang, pct_val in breakdown
+            )
 
-        # GitHub contributions for the current year via GraphQL API (requires token).
+        # GitHub contributions for the current year via GraphQL API (requires token)
         if token:
             current_year = datetime.now(timezone.utc).year
             from_date = f"{current_year}-01-01T00:00:00Z"
@@ -355,14 +426,11 @@ def fetch_github_stats(login, token):
             else:
                 user_data = graphql_data.get("data", {}).get("user")
                 if user_data:
-                    contributions = user_data.get(
-                        "contributionsCollection", {}
-                    ).get(
-                        "contributionCalendar", {}
-                    ).get(
-                        "totalContributions"
+                    contributions = (
+                        user_data.get("contributionsCollection", {})
+                        .get("contributionCalendar", {})
+                        .get("totalContributions")
                     )
-
                     if contributions is not None:
                         stats["contributions"] = str(contributions)
 
@@ -370,44 +438,163 @@ def fetch_github_stats(login, token):
         print(f"warning: failed to fetch live stats: {e}", file=sys.stderr)
     return stats
 
-def build_svg(art_rows, fields):
-    PAD = 34
+
+def make_matrix_rain_svg(width, height, num_cols=16, clip_id="rainClip"):
+    """Generates subtle animated vertical Matrix rain columns."""
+    rng = random.Random(1337 + int(width) + int(height))
+    glyphs = "01{}<>/$#*+=~:;."
+    col_step = width / (num_cols + 1)
+    elements = []
+    for i in range(num_cols):
+        x = round((i + 1) * col_step + rng.uniform(-8, 8), 1)
+        dur = round(rng.uniform(7.5, 14.0), 2)
+        delay = round(rng.uniform(-12.0, 0.0), 2)
+        length = rng.randint(8, 14)
+        chars = [rng.choice(glyphs) for _ in range(length)]
+        tspans = "".join(
+            f'<tspan x="{x}" dy="15">{xml_escape(ch)}</tspan>' for ch in chars
+        )
+        elements.append(
+            f'<text x="{x}" y="0" class="raincol" style="animation-duration:{dur}s;animation-delay:{delay}s">'
+            f'{tspans}</text>'
+        )
+    return f'<g clip-path="url(#{clip_id})" opacity="0.16">{"".join(elements)}</g>'
+
+
+def build_banner_svg():
+    W, H = 900, 195
+    rain_svg = make_matrix_rain_svg(W, H, num_cols=20, clip_id="bannerClip")
+
+    # Subtle grid lines
+    grid_lines = []
+    for gx in range(45, W, 45):
+        grid_lines.append(f'<line x1="{gx}" y1="0" x2="{gx}" y2="{H}" stroke="#00ff66" stroke-opacity="0.04" />')
+    for gy in range(30, H, 30):
+        grid_lines.append(f'<line x1="0" y1="{gy}" x2="{W}" y2="{gy}" stroke="#00ff66" stroke-opacity="0.04" />')
+
+    title = LOGIN.upper()
+    return f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050906" />
+      <stop offset="50%" stop-color="#0b170e" />
+      <stop offset="100%" stop-color="#060c08" />
+    </linearGradient>
+    <linearGradient id="neonLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00ff66" stop-opacity="0" />
+      <stop offset="50%" stop-color="#00ff66" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#00ff66" stop-opacity="0" />
+    </linearGradient>
+    <filter id="neonGlow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="bannerClip">
+      <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" />
+    </clipPath>
+    <style>
+      .hud {{ font-family: 'Courier New', monospace; font-size: 11px; fill: {MUTED_COLOR}; letter-spacing: 1.5px; }}
+      .online {{ font-family: 'Courier New', monospace; font-size: 11px; font-weight: bold; fill: {NEON}; letter-spacing: 1.2px; }}
+      .hero {{ font-family: 'Courier New', monospace; font-size: 46px; font-weight: bold; fill: {NEON}; letter-spacing: 8px; }}
+      .hero-ghost {{ font-family: 'Courier New', monospace; font-size: 46px; font-weight: bold; fill: #39e0d0; letter-spacing: 8px; opacity: 0.25; animation: glitch 4.5s infinite; }}
+      .sub {{ font-family: 'Courier New', monospace; font-size: 14px; fill: {LABEL_COLOR}; letter-spacing: 0.6px; }}
+      .raincol {{ font-family: 'Courier New', monospace; font-size: 12px; fill: {ACCENT}; animation: rainFall linear infinite; }}
+      .scan {{ animation: scanSweep 6s linear infinite; }}
+      .pulse {{ animation: pulseDot 1.8s ease-in-out infinite; }}
+      .wave1 {{ animation: waveMove 9s linear infinite; }}
+      .wave2 {{ animation: waveMove 13s linear infinite reverse; }}
+      @keyframes rainFall {{ from {{ transform: translateY(-210px); }} to {{ transform: translateY({H + 30}px); }} }}
+      @keyframes scanSweep {{ 0% {{ transform: translateY(-20px); }} 100% {{ transform: translateY({H + 20}px); }} }}
+      @keyframes pulseDot {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
+      @keyframes glitch {{
+        0%, 92%, 100% {{ transform: translate(0, 0); opacity: 0; }}
+        93% {{ transform: translate(-3px, 1px); opacity: 0.5; }}
+        95% {{ transform: translate(3px, -1px); opacity: 0.4; }}
+        97% {{ transform: translate(-2px, 0); opacity: 0.3; }}
+      }}
+      @keyframes waveMove {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-450px); }} }}
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="url(#bgGrad)" stroke="{NEON}" stroke-opacity="0.38" stroke-width="1.2" />
+  <g clip-path="url(#bannerClip)">
+    {"".join(grid_lines)}
+    {rain_svg}
+    <rect x="0" y="0" width="{W}" height="18" fill="{NEON}" opacity="0.06" class="scan" />
+
+    <!-- Animated neon waves at bottom -->
+    <g class="wave1" opacity="0.22">
+      <path d="M0,170 Q112.5,148 225,170 T450,170 T675,170 T900,170 T1125,170 T1350,170 L1350,195 L0,195 Z" fill="#008f11" />
+    </g>
+    <g class="wave2" opacity="0.16">
+      <path d="M0,176 Q112.5,158 225,176 T450,176 T675,176 T900,176 T1125,176 T1350,176 L1350,195 L0,195 Z" fill="#00ff66" />
+    </g>
+  </g>
+
+  <!-- Corner HUD brackets -->
+  <path d="M16,28 L16,16 L28,16 M{W-28},16 L{W-16},16 L{W-16},28 M16,{H-28} L16,{H-16} L28,{H-16} M{W-28},{H-16} L{W-16},{H-16} L{W-16},{H-28}"
+        fill="none" stroke="{NEON}" stroke-opacity="0.55" stroke-width="1.5" />
+
+  <text x="34" y="34" class="hud">SYS://GITHUB.PROFILE // {xml_escape(LOGIN)}</text>
+  <circle cx="{W-96}" cy="30" r="4" fill="{NEON}" class="pulse" />
+  <text x="{W-84}" y="34" class="online">ONLINE</text>
+
+  <!-- Glowing Title + Glitch Ghost -->
+  <text x="{W/2:.0f}" y="104" text-anchor="middle" class="hero-ghost">{xml_escape(title)}</text>
+  <text x="{W/2:.0f}" y="104" text-anchor="middle" class="hero" filter="url(#neonGlow)">{xml_escape(title)}</text>
+  <rect x="230" y="118" width="440" height="1.5" fill="url(#neonLine)" />
+  <text x="{W/2:.0f}" y="144" text-anchor="middle" class="sub">{xml_escape(DISPLAY_NAME)}  //  {xml_escape(BANNER_SUBTITLE)}</text>
+</svg>
+'''
+
+
+def build_profile_svg(art_rows, fields, lang_breakdown):
+    PAD = 32
     ART_W = ART_COLS * CELL_W
     ART_H = len(art_rows) * CELL_H
-    GAP = 46
+    GAP = 42
     FIELD_LINE_H = 22
     HEADER_H = 26
     RULE_GAP = 10
-    SWATCH = 20
+    SWATCH = 18
     SWATCH_GAP = 8
     PROMPT_H = 62
 
     info_x = PAD + ART_W + GAP
     header_y = TITLEBAR_H + PAD + HEADER_H
     rule_y = header_y + RULE_GAP
-    fields_start_y = rule_y + 30
+    fields_start_y = rule_y + 28
 
     fields_h = len(fields) * FIELD_LINE_H
-    swatch_y = fields_start_y + fields_h + 14
+
+    # Animated language bars block right below neofetch fields
+    lang_section_y = fields_start_y + fields_h + 10
+    lang_row_h = 22
+    lang_block_h = (26 + len(lang_breakdown) * lang_row_h) if lang_breakdown else 0
+
+    swatch_y = lang_section_y + lang_block_h + 12
     info_bottom = swatch_y + SWATCH + 10
 
-    ART_OFFSET_Y = -12
-  
-    art_top = fields_start_y +  ART_OFFSET_Y
+    art_top = fields_start_y + 10
     art_bottom = art_top + ART_H
     content_bottom = max(info_bottom, art_bottom)
 
-    prompt_y = content_bottom + 40
-    H = prompt_y + PROMPT_H + 20
+    prompt_y = content_bottom + 36
+    H = prompt_y + PROMPT_H + 18
+
     header_text = f"{LOGIN}@github"
     rule_len = len(header_text) + 2
     longest_field = max((len(f"{k}: {v}") for k, v in fields), default=0)
-    W = info_x + max(360, longest_field * 8.2) + PAD
+    W = max(900, info_x + max(420, longest_field * 8.1) + PAD)
 
+    # ASCII art lines
     art_lines = []
     for i, row in enumerate(art_rows):
         y = art_top + i * CELL_H + CELL_H * 0.8
-        delay = round(i * 0.045, 3)
+        delay = round(i * 0.035, 3)
         art_lines.append(
             f'\n      <text x="{PAD}" y="{y:.1f}" class="art fadein" '
             f'style="animation-delay:{delay}s" textLength="{ART_W:.1f}" lengthAdjust="spacingAndGlyphs" '
@@ -416,35 +603,63 @@ def build_svg(art_rows, fields):
     art_svg = "".join(art_lines)
 
     header_svg = (
-        f'<text x="{info_x}" y="{header_y}" class="header fadein" style="animation-delay:0.35s">'
+        f'<text x="{info_x}" y="{header_y}" class="header fadein" filter="url(#txtGlow)" style="animation-delay:0.25s">'
         f'{xml_escape(header_text)}</text>'
-        f'\n  <line x1="{info_x}" y1="{rule_y}" x2="{info_x + rule_len * 9.4}" y2="{rule_y}" class="rule" />'
+        f'\n  <line x1="{info_x}" y1="{rule_y}" x2="{info_x + rule_len * 9.8}" y2="{rule_y}" class="rule" />'
     )
 
     field_lines = []
     for i, (label, value) in enumerate(fields):
         y = fields_start_y + i * FIELD_LINE_H
-        delay = 0.5 + i * 0.06
+        delay = 0.35 + i * 0.05
         field_lines.append(
-            f'\n      <text x="{info_x}" y="{y}" class="fieldline typewriter" style="animation-delay:{delay:.2f}s">'
+            f'\n      <text x="{info_x}" y="{y}" class="fieldline fadein" style="animation-delay:{delay:.2f}s">'
             f'<tspan class="label">{xml_escape(label)}:</tspan> '
             f'<tspan class="value">{xml_escape(value)}</tspan></text>'
         )
     fields_svg = "".join(field_lines)
 
+    # Animated Language Progress Bars
+    lang_css_list = []
+    lang_svg_parts = []
+    if lang_breakdown:
+        lang_svg_parts.append(
+            f'\n      <text x="{info_x}" y="{lang_section_y + 12}" class="langhdr fadein" style="animation-delay:0.85s">'
+            f'TOP LANGUAGES // AUTO-SYNCED</text>'
+        )
+        bar_x = info_x + 115
+        bar_max_w = W - bar_x - PAD - 52
+        for idx, (lang, pct_val) in enumerate(lang_breakdown):
+            ry = lang_section_y + 32 + idx * lang_row_h
+            bw = max(6.0, bar_max_w * (pct_val / 100.0))
+            delay = round(0.95 + idx * 0.12, 2)
+            dot_col = LANG_COLORS.get(lang, NEON)
+            lang_css_list.append(
+                f"@keyframes langGrow{idx} {{ from {{ width: 0px; }} to {{ width: {bw:.1f}px; }} }}\n"
+                f"      .langbar{idx} {{ animation: langGrow{idx} 1.1s cubic-bezier(0.22, 1, 0.36, 1) {delay}s both; }}"
+            )
+            lang_svg_parts.append(
+                f'\n      <circle cx="{info_x + 5}" cy="{ry - 4}" r="3.5" fill="{dot_col}" />'
+                f'\n      <text x="{info_x + 15}" y="{ry}" class="langlbl">{xml_escape(lang[:12])}</text>'
+                f'\n      <rect x="{bar_x:.1f}" y="{ry - 10}" width="{bar_max_w:.1f}" height="8" rx="4" fill="#132418" />'
+                f'\n      <rect x="{bar_x:.1f}" y="{ry - 10}" width="{bw:.1f}" height="8" rx="4" fill="url(#barGrad)" class="langbar{idx}" />'
+                f'\n      <text x="{bar_x + bar_max_w + 8:.1f}" y="{ry}" class="langpct">{pct_val:.0f}%</text>'
+            )
+    lang_svg = "".join(lang_svg_parts)
+    lang_css = "\n      ".join(lang_css_list)
+
     swatch_lines = []
     for i, color in enumerate(PALETTE):
         x = info_x + i * (SWATCH + SWATCH_GAP)
-        delay = 0.5 + len(fields) * 0.06 + i * 0.05
+        delay = 1.2 + i * 0.04
         swatch_lines.append(
             f'\n      <rect x="{x:.1f}" y="{swatch_y:.1f}" width="{SWATCH}" height="{SWATCH}" rx="3" '
-            f'fill="{color}" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:{delay:.2f}s" />'
+            f'fill="{color}" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:{delay:.2f}s" />'
         )
     swatch_svg = "".join(swatch_lines)
 
-    prompt_line1 = f"┌──({LOGIN}@github-[~]"
+    prompt_line1 = f"┌──({LOGIN}@github)-[~]"
     prompt_line2 = "└─$ "
-
     typed_x = PAD + (len(prompt_line2) + 1) * 9.0
     typed_y = prompt_y + 24
     prompt_style, prompt_defs, prompt_cmd_svg, prompt_cursor_svg, cmd_max_w = build_prompt_typing_svg(
@@ -459,50 +674,271 @@ def build_svg(art_rows, fields):
     )
 
     W = max(W, typed_x + cmd_max_w + PAD)
+    rain_svg = make_matrix_rain_svg(W, H, num_cols=14, clip_id="termBodyClip")
 
-    # --- window chrome (title bar + traffic-light dots + title label) -----
     title_text = f"{LOGIN}@github: ~"
     chrome_svg = f'''
-  <rect x="0" y="0" width="{W:.0f}" height="{H:.0f}" rx="10" fill="{BG_COLOR}" />
-  <path d="M0,10 a10,10 0 0 1 10,-10 h{W-20:.0f} a10,10 0 0 1 10,10 v{TITLEBAR_H-10:.0f} h-{W:.0f} z"
+  <rect x="1" y="1" width="{W-2:.0f}" height="{H-2:.0f}" rx="12" fill="{BG_COLOR}" stroke="{NEON}" stroke-opacity="0.38" stroke-width="1.2" />
+  <path d="M1,13 a12,12 0 0 1 12,-12 h{W-26:.0f} a12,12 0 0 1 12,12 v{TITLEBAR_H-13:.0f} h-{W-2:.0f} z"
         fill="{TITLEBAR_COLOR}" />
   <circle cx="24" cy="{TITLEBAR_H/2:.0f}" r="6" fill="#ff5f57" />
   <circle cx="46" cy="{TITLEBAR_H/2:.0f}" r="6" fill="#febc2e" />
   <circle cx="68" cy="{TITLEBAR_H/2:.0f}" r="6" fill="#28c840" />
   <text x="{W/2:.0f}" y="{TITLEBAR_H/2 + 5:.0f}" text-anchor="middle" class="titletext">{xml_escape(title_text)}</text>
-  <line x1="0" y1="{TITLEBAR_H}" x2="{W:.0f}" y2="{TITLEBAR_H}" stroke="#1f2740" stroke-width="1" />'''
+  <rect x="{W-96:.0f}" y="9" width="76" height="18" rx="9" fill="#0d2616" stroke="{NEON}" stroke-opacity="0.45" stroke-width="0.9" />
+  <circle cx="{W-82:.0f}" cy="18" r="3.5" fill="{NEON}" class="pulse" />
+  <text x="{W-72:.0f}" y="22" class="statuslbl">ONLINE</text>
+  <line x1="1" y1="{TITLEBAR_H}" x2="{W-1:.0f}" y2="{TITLEBAR_H}" stroke="{BORDER_COLOR}" stroke-width="1" />'''
 
     return f'''<svg width="{W:.0f}" height="{H:.0f}" viewBox="0 0 {W:.0f} {H:.0f}" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#008f11" />
+      <stop offset="100%" stop-color="#00ff66" />
+    </linearGradient>
+    <filter id="txtGlow" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="termBodyClip">
+      <rect x="2" y="{TITLEBAR_H}" width="{W-4:.0f}" height="{H-TITLEBAR_H-2:.0f}" rx="10" />
+    </clipPath>
     <style>
       .art {{ font-family: 'Courier New', monospace; font-size: {CELL_H*0.82:.1f}px; fill: {ACCENT}; white-space: pre; }}
-      .header {{ font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; fill: {HEADER_COLOR}; }}
-      .rule {{ stroke: {HEADER_COLOR}; stroke-width: 1.4; opacity: 0.85; }}
+      .header {{ font-family: 'Courier New', monospace; font-size: 19px; font-weight: bold; fill: {NEON}; }}
+      .rule {{ stroke: {NEON}; stroke-width: 1.4; opacity: 0.75; }}
       .fieldline {{ font-family: 'Courier New', monospace; font-size: 13px; }}
       .label {{ fill: {LABEL_COLOR}; font-weight: bold; }}
       .value {{ fill: {VALUE_COLOR}; }}
-      .prompt {{ font-family: 'Courier New', monospace; font-size: 15px; font-weight: bold; fill: {HEADER_COLOR}; }}
+      .langhdr {{ font-family: 'Courier New', monospace; font-size: 11px; font-weight: bold; fill: {MUTED_COLOR}; letter-spacing: 1.2px; }}
+      .langlbl {{ font-family: 'Courier New', monospace; font-size: 12px; fill: {LABEL_COLOR}; }}
+      .langpct {{ font-family: 'Courier New', monospace; font-size: 12px; fill: {NEON}; font-weight: bold; }}
+      .prompt {{ font-family: 'Courier New', monospace; font-size: 15px; font-weight: bold; fill: {NEON}; }}
       .titletext {{ font-family: 'Courier New', monospace; font-size: 13px; fill: {TITLE_TEXT_COLOR}; }}
-      .promptcmd {{ font-family: 'Courier New', monospace; font-size: 15px; fill: {VALUE_COLOR}; white-space: pre; }}
-      .promptcursor {{ fill: {ACCENT}; }}
+      .statuslbl {{ font-family: 'Courier New', monospace; font-size: 10px; font-weight: bold; fill: {NEON}; letter-spacing: 1px; }}
+      .promptcmd {{ font-family: 'Courier New', monospace; font-size: 15px; fill: {LABEL_COLOR}; white-space: pre; }}
+      .promptcursor {{ fill: {NEON}; }}
+      .raincol {{ font-family: 'Courier New', monospace; font-size: 11px; fill: {ACCENT}; animation: rainFall linear infinite; }}
+      .scanline {{ animation: scanDown 7.5s linear infinite; }}
+      .pulse {{ animation: pulseDot 1.8s ease-in-out infinite; }}
       {prompt_style}
-      .fadein, .typewriter, .swatch {{ animation: fadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }}
+      {lang_css}
+      .fadein, .swatch {{ animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }}
       @keyframes fadeIn {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
       @keyframes blink {{ 0%, 49% {{ opacity: 1; }} 50%, 100% {{ opacity: 0; }} }}
+      @keyframes pulseDot {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
+      @keyframes rainFall {{ from {{ transform: translateY(-220px); }} to {{ transform: translateY({H + 40:.0f}px); }} }}
+      @keyframes scanDown {{ 0% {{ transform: translateY(0px); }} 100% {{ transform: translateY({H:.0f}px); }} }}
     </style>
     {prompt_defs}
   </defs>
   {chrome_svg}
 
+  <!-- Subtle matrix rain + CRT scanline inside terminal -->
+  {rain_svg}
+  <g clip-path="url(#termBodyClip)">
+    <rect x="0" y="{TITLEBAR_H - 24}" width="{W:.0f}" height="24" fill="{NEON}" opacity="0.045" class="scanline" />
+  </g>
+
   {art_svg}
 
   {header_svg}
   {fields_svg}
+  {lang_svg}
   {swatch_svg}
 
   {prompt_svg}
 </svg>
 '''
+
+
+def build_stack_svg():
+    W = 900
+    PAD_X = 28
+    TOP_Y = 58
+    GROUP_GAP = 54
+    H = TOP_Y + len(STACK_GROUPS) * GROUP_GAP + 14
+
+    parts = []
+    pill_idx = 0
+    for g_idx, (group_name, items) in enumerate(STACK_GROUPS):
+        gy = TOP_Y + g_idx * GROUP_GAP
+        parts.append(
+            f'<text x="{PAD_X}" y="{gy + 18}" class="cat">{xml_escape(group_name)}</text>'
+        )
+        cx = PAD_X + 150
+        for name, dot_color in items:
+            pw = max(68, len(name) * 7.8 + 30)
+            delay = round(0.1 + pill_idx * 0.04, 2)
+            parts.append(
+                f'<g class="pill" style="animation-delay:{delay}s">'
+                f'<rect x="{cx:.1f}" y="{gy}" width="{pw:.1f}" height="28" rx="6" fill="{CARD_BG}" stroke="{NEON}" stroke-opacity="0.32" stroke-width="1" />'
+                f'<circle cx="{cx + 13:.1f}" cy="{gy + 14}" r="4" fill="{dot_color}" />'
+                f'<text x="{cx + 24:.1f}" y="{gy + 18}" class="pilltxt">{xml_escape(name)}</text>'
+                f'</g>'
+            )
+            cx += pw + 10
+            pill_idx += 1
+
+    return f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title {{ font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold; fill: {NEON}; letter-spacing: 1.5px; }}
+      .cat {{ font-family: 'Courier New', monospace; font-size: 11px; font-weight: bold; fill: {MUTED_COLOR}; letter-spacing: 1.2px; }}
+      .pilltxt {{ font-family: 'Courier New', monospace; font-size: 12px; fill: {LABEL_COLOR}; }}
+      .pill {{ animation: fadeUp 0.55s ease-out both; }}
+      @keyframes fadeUp {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{BG_COLOR}" stroke="{NEON}" stroke-opacity="0.32" stroke-width="1.2" />
+  <text x="{PAD_X}" y="32" class="title">// TECH STACK &amp; TOOLKIT</text>
+  <line x1="{PAD_X}" y1="42" x2="{W - PAD_X}" y2="42" stroke="{BORDER_COLOR}" stroke-width="1" />
+  {"".join(parts)}
+</svg>
+'''
+
+
+def wrap_text(text, max_chars=48, max_lines=2):
+    if not text:
+        return [f"Active project on github.com/{LOGIN}"]
+    words = text.split()
+    lines = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if len(cand) <= max_chars:
+            cur = cand
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+            if len(lines) == max_lines - 1:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    if len(lines) == max_lines and len(" ".join(words)) > len(" ".join(lines)):
+        if len(lines[-1]) > max_chars - 3:
+            lines[-1] = lines[-1][:max_chars - 3].rstrip() + "..."
+        else:
+            lines[-1] = lines[-1].rstrip(".") + "..."
+    return lines
+
+
+def build_projects_svg(featured_repos):
+    W = 900
+    PAD_X = 28
+    CARD_W = 412
+    CARD_H = 104
+    GAP_X = 20
+    GAP_Y = 16
+    START_Y = 58
+
+    if not featured_repos:
+        featured_repos = [{
+            "name": LOGIN,
+            "description": "Animated Matrix Hacker GitHub Profile README",
+            "language": "Python",
+            "stars": 0,
+            "forks": 0,
+            "updated": "",
+        }]
+
+    rows = math.ceil(len(featured_repos) / 2)
+    H = START_Y + rows * CARD_H + max(0, rows - 1) * GAP_Y + 24
+
+    cards = []
+    for i, repo in enumerate(featured_repos[:4]):
+        col = i % 2
+        row = i // 2
+        cx = PAD_X + col * (CARD_W + GAP_X)
+        cy = START_Y + row * (CARD_H + GAP_Y)
+        delay = round(0.12 + i * 0.1, 2)
+
+        name = repo["name"]
+        if len(name) > 28:
+            name = name[:25] + "..."
+        lang = repo["language"]
+        dot_col = LANG_COLORS.get(lang, NEON)
+        desc_lines = wrap_text(repo["description"], max_chars=46, max_lines=2)
+        desc_svg = "".join(
+            f'<text x="{cx + 16}" y="{cy + 46 + li * 16}" class="desc">{xml_escape(dl)}</text>'
+            for li, dl in enumerate(desc_lines)
+        )
+        updated_txt = f"Updated {repo['updated']}" if repo["updated"] else "Active"
+
+        cards.append(f'''
+  <g class="card" style="animation-delay:{delay}s">
+    <rect x="{cx}" y="{cy}" width="{CARD_W}" height="{CARD_H}" rx="9" fill="{CARD_BG}" stroke="{NEON}" stroke-opacity="0.3" stroke-width="1" />
+    <rect x="{cx + 1}" y="{cy + 1}" width="{CARD_W - 2}" height="3" rx="1.5" fill="{NEON}" opacity="0.45" />
+    <text x="{cx + 16}" y="{cy + 26}" class="reponame">&gt;_ {xml_escape(name)}</text>
+    <rect x="{cx + CARD_W - 64}" y="{cy + 13}" width="50" height="16" rx="8" fill="#0d2616" stroke="{NEON}" stroke-opacity="0.35" stroke-width="0.8" />
+    <text x="{cx + CARD_W - 39}" y="{cy + 24}" text-anchor="middle" class="tag">PUBLIC</text>
+    {desc_svg}
+    <circle cx="{cx + 20}" cy="{cy + CARD_H - 17}" r="4" fill="{dot_col}" />
+    <text x="{cx + 30}" y="{cy + CARD_H - 13}" class="meta">{xml_escape(lang)}</text>
+    <text x="{cx + 135}" y="{cy + CARD_H - 13}" class="meta">★ {repo["stars"]}   ⑂ {repo["forks"]}</text>
+    <text x="{cx + CARD_W - 14}" y="{cy + CARD_H - 13}" text-anchor="end" class="meta-muted">{xml_escape(updated_txt)}</text>
+  </g>''')
+
+    return f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title {{ font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold; fill: {NEON}; letter-spacing: 1.5px; }}
+      .subhdr {{ font-family: 'Courier New', monospace; font-size: 11px; fill: {MUTED_COLOR}; }}
+      .reponame {{ font-family: 'Courier New', monospace; font-size: 14px; font-weight: bold; fill: {NEON}; }}
+      .tag {{ font-family: 'Courier New', monospace; font-size: 9px; font-weight: bold; fill: {ACCENT}; letter-spacing: 0.8px; }}
+      .desc {{ font-family: 'Courier New', monospace; font-size: 11.5px; fill: {LABEL_COLOR}; opacity: 0.88; }}
+      .meta {{ font-family: 'Courier New', monospace; font-size: 11px; fill: {ACCENT}; }}
+      .meta-muted {{ font-family: 'Courier New', monospace; font-size: 10.5px; fill: {MUTED_COLOR}; }}
+      .card {{ animation: fadeUp 0.6s ease-out both; }}
+      @keyframes fadeUp {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{BG_COLOR}" stroke="{NEON}" stroke-opacity="0.32" stroke-width="1.2" />
+  <text x="{PAD_X}" y="32" class="title">// ACTIVE &amp; FEATURED REPOSITORIES</text>
+  <text x="{W - PAD_X}" y="32" text-anchor="end" class="subhdr">AUTO-SYNCED FROM GITHUB</text>
+  <line x1="{PAD_X}" y1="42" x2="{W - PAD_X}" y2="42" stroke="{BORDER_COLOR}" stroke-width="1" />
+  {"".join(cards)}
+</svg>
+'''
+
+
+def build_footer_svg():
+    W, H = 900, 96
+    return f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="footerClip">
+      <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" />
+    </clipPath>
+    <style>
+      .eof {{ font-family: 'Courier New', monospace; font-size: 12px; fill: {LABEL_COLOR}; letter-spacing: 1.5px; }}
+      .w1 {{ animation: slideWave 10s linear infinite; }}
+      .w2 {{ animation: slideWave 14s linear infinite reverse; }}
+      @keyframes slideWave {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-450px); }} }}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{BG_COLOR}" stroke="{NEON}" stroke-opacity="0.32" stroke-width="1.2" />
+  <g clip-path="url(#footerClip)">
+    <g class="w1" opacity="0.28">
+      <path d="M0,48 Q112.5,18 225,48 T450,48 T675,48 T900,48 T1125,48 T1350,48 L1350,96 L0,96 Z" fill="#008f11" />
+    </g>
+    <g class="w2" opacity="0.20">
+      <path d="M0,58 Q112.5,32 225,58 T450,58 T675,58 T900,58 T1125,58 T1350,58 L1350,96 L0,96 Z" fill="#00ff66" />
+    </g>
+  </g>
+  <text x="{W/2:.0f}" y="54" text-anchor="middle" class="eof">// EOF  •  {xml_escape(LOGIN)}@github  •  {xml_escape(EMAIL)} //</text>
+</svg>
+'''
+
+
+def write_svg(path, content):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    print(f"wrote {path}")
 
 
 def main():
@@ -511,7 +947,7 @@ def main():
         print(f"using avatar image: {avatar_path}")
         art_rows = ascii_rows_from_image(avatar_path)
     else:
-        print("no avatar found, using procedural Kali-dragon placeholder art")
+        print("no avatar found, using procedural placeholder art")
         art_rows = ascii_rows_dragon()
 
     stats = fetch_github_stats(LOGIN, TOKEN)
@@ -521,15 +957,14 @@ def main():
         ("GitHub.Repos", stats["repos"]),
         ("GitHub.Stars", stats["stars"]),
         ("GitHub.Followers", stats["followers"]),
-        ("GitHub.Languages", stats["top_languages"]),
-        ('GitHub.Contributions', stats["contributions"])
+        ("GitHub.Contributions", stats["contributions"]),
     ])
 
-    svg = build_svg(art_rows, fields)
-    os.makedirs(os.path.dirname(OUT_PATH) or ".", exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
-        f.write(svg)
-    print(f"wrote {OUT_PATH}")
+    write_svg(os.path.join(ASSETS_DIR, "banner.svg"), build_banner_svg())
+    write_svg(OUT_PATH, build_profile_svg(art_rows, fields, stats["language_breakdown"]))
+    write_svg(os.path.join(ASSETS_DIR, "stack.svg"), build_stack_svg())
+    write_svg(os.path.join(ASSETS_DIR, "projects.svg"), build_projects_svg(stats["featured_repos"]))
+    write_svg(os.path.join(ASSETS_DIR, "footer.svg"), build_footer_svg())
 
 
 if __name__ == "__main__":

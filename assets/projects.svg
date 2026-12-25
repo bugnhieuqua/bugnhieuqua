@@ -1,0 +1,32 @@
+<svg width="900" height="186" viewBox="0 0 900 186" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold; fill: #00ff66; letter-spacing: 1.5px; }
+      .subhdr { font-family: 'Courier New', monospace; font-size: 11px; fill: #5b8569; }
+      .reponame { font-family: 'Courier New', monospace; font-size: 14px; font-weight: bold; fill: #00ff66; }
+      .tag { font-family: 'Courier New', monospace; font-size: 9px; font-weight: bold; fill: #3ddc84; letter-spacing: 0.8px; }
+      .desc { font-family: 'Courier New', monospace; font-size: 11.5px; fill: #d9ffe6; opacity: 0.88; }
+      .meta { font-family: 'Courier New', monospace; font-size: 11px; fill: #3ddc84; }
+      .meta-muted { font-family: 'Courier New', monospace; font-size: 10.5px; fill: #5b8569; }
+      .card { animation: fadeUp 0.6s ease-out both; }
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="898" height="184" rx="12" fill="#070c08" stroke="#00ff66" stroke-opacity="0.32" stroke-width="1.2" />
+  <text x="28" y="32" class="title">// ACTIVE &amp; FEATURED REPOSITORIES</text>
+  <text x="872" y="32" text-anchor="end" class="subhdr">AUTO-SYNCED FROM GITHUB</text>
+  <line x1="28" y1="42" x2="872" y2="42" stroke="#1a3824" stroke-width="1" />
+  
+  <g class="card" style="animation-delay:0.12s">
+    <rect x="28" y="58" width="412" height="104" rx="9" fill="#0c140e" stroke="#00ff66" stroke-opacity="0.3" stroke-width="1" />
+    <rect x="29" y="59" width="410" height="3" rx="1.5" fill="#00ff66" opacity="0.45" />
+    <text x="44" y="84" class="reponame">&gt;_ bugnhieuqua</text>
+    <rect x="376" y="71" width="50" height="16" rx="8" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.35" stroke-width="0.8" />
+    <text x="401" y="82" text-anchor="middle" class="tag">PUBLIC</text>
+    <text x="44" y="104" class="desc">Animated Matrix Hacker GitHub Profile README</text>
+    <circle cx="48" cy="145" r="4" fill="#3572A5" />
+    <text x="58" y="149" class="meta">Python</text>
+    <text x="163" y="149" class="meta">★ 0   ⑂ 0</text>
+    <text x="426" y="149" text-anchor="end" class="meta-muted">Active</text>
+  </g>
+</svg>

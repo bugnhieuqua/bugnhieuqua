@@ -1,101 +1,135 @@
-<svg width="1057" height="574" viewBox="0 0 1057 574" xmlns="http://www.w3.org/2000/svg">
+<svg width="900" height="588" viewBox="0 0 900 588" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#008f11" />
+      <stop offset="100%" stop-color="#00ff66" />
+    </linearGradient>
+    <filter id="txtGlow" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="termBodyClip">
+      <rect x="2" y="36" width="896" height="550" rx="10" />
+    </clipPath>
     <style>
       .art { font-family: 'Courier New', monospace; font-size: 12.3px; fill: #3ddc84; white-space: pre; }
-      .header { font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; fill: #00ff66; }
-      .rule { stroke: #00ff66; stroke-width: 1.4; opacity: 0.85; }
+      .header { font-family: 'Courier New', monospace; font-size: 19px; font-weight: bold; fill: #00ff66; }
+      .rule { stroke: #00ff66; stroke-width: 1.4; opacity: 0.75; }
       .fieldline { font-family: 'Courier New', monospace; font-size: 13px; }
-      .label { fill: #d4f7e2; font-weight: bold; }
-      .value { fill: #3ddc84; }
+      .label { fill: #d9ffe6; font-weight: bold; }
+      .value { fill: #4ef296; }
+      .langhdr { font-family: 'Courier New', monospace; font-size: 11px; font-weight: bold; fill: #5b8569; letter-spacing: 1.2px; }
+      .langlbl { font-family: 'Courier New', monospace; font-size: 12px; fill: #d9ffe6; }
+      .langpct { font-family: 'Courier New', monospace; font-size: 12px; fill: #00ff66; font-weight: bold; }
       .prompt { font-family: 'Courier New', monospace; font-size: 15px; font-weight: bold; fill: #00ff66; }
-      .titletext { font-family: 'Courier New', monospace; font-size: 13px; fill: #5c8a6b; }
-      .promptcmd { font-family: 'Courier New', monospace; font-size: 15px; fill: #3ddc84; white-space: pre; }
-      .promptcursor { fill: #3ddc84; }
-      @keyframes promptClip0 { 0.0% { width: 0.0px; animation-timing-function: steps(10, jump-end); } 7.033% { width: 90.0px; animation-timing-function: steps(1, jump-end); } 16.703% { width: 90.0px; animation-timing-function: steps(10, jump-end); } 20.659% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 100% { width: 0.0px; animation-timing-function: steps(1, jump-end); } }
-      @keyframes promptClip1 { 0% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 24.176% { width: 0.0px; animation-timing-function: steps(21, jump-end); } 38.945% { width: 189.0px; animation-timing-function: steps(1, jump-end); } 48.615% { width: 189.0px; animation-timing-function: steps(21, jump-end); } 56.923% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 100% { width: 0.0px; animation-timing-function: steps(1, jump-end); } }
-      @keyframes promptClip2 { 0% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 60.44% { width: 0.0px; animation-timing-function: steps(24, jump-end); } 77.319% { width: 216.0px; animation-timing-function: steps(1, jump-end); } 86.989% { width: 216.0px; animation-timing-function: steps(24, jump-end); } 96.484% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 100% { width: 0.0px; animation-timing-function: steps(1, jump-end); } }
-      .promptClipRect0 { animation: promptClip0 11.375s infinite; }
-.promptClipRect1 { animation: promptClip1 11.375s infinite; }
-.promptClipRect2 { animation: promptClip2 11.375s infinite; }
-      @keyframes promptCursorMove { 0.0% { transform: translateX(0.0px); animation-timing-function: steps(10, jump-end); } 7.033% { transform: translateX(90.0px); animation-timing-function: steps(1, jump-end); } 16.703% { transform: translateX(90.0px); animation-timing-function: steps(10, jump-end); } 20.659% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 100% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 0% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 24.176% { transform: translateX(0.0px); animation-timing-function: steps(21, jump-end); } 38.945% { transform: translateX(189.0px); animation-timing-function: steps(1, jump-end); } 48.615% { transform: translateX(189.0px); animation-timing-function: steps(21, jump-end); } 56.923% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 100% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 0% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 60.44% { transform: translateX(0.0px); animation-timing-function: steps(24, jump-end); } 77.319% { transform: translateX(216.0px); animation-timing-function: steps(1, jump-end); } 86.989% { transform: translateX(216.0px); animation-timing-function: steps(24, jump-end); } 96.484% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 100% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } }
-      .promptcursor { animation: promptCursorMove 11.375s infinite, blink 1s steps(1) infinite; }
-      .fadein, .typewriter, .swatch { animation: fadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .titletext { font-family: 'Courier New', monospace; font-size: 13px; fill: #6ea880; }
+      .statuslbl { font-family: 'Courier New', monospace; font-size: 10px; font-weight: bold; fill: #00ff66; letter-spacing: 1px; }
+      .promptcmd { font-family: 'Courier New', monospace; font-size: 15px; fill: #d9ffe6; white-space: pre; }
+      .promptcursor { fill: #00ff66; }
+      .raincol { font-family: 'Courier New', monospace; font-size: 11px; fill: #3ddc84; animation: rainFall linear infinite; }
+      .scanline { animation: scanDown 7.5s linear infinite; }
+      .pulse { animation: pulseDot 1.8s ease-in-out infinite; }
+      @keyframes promptClip0 { 0.0% { width: 0.0px; animation-timing-function: steps(20, jump-end); } 11.899% { width: 180.0px; animation-timing-function: steps(1, jump-end); } 21.418% { width: 180.0px; animation-timing-function: steps(20, jump-end); } 28.082% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 100% { width: 0.0px; animation-timing-function: steps(1, jump-end); } }
+      @keyframes promptClip1 { 0% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 30.858% { width: 0.0px; animation-timing-function: steps(21, jump-end); } 43.352% { width: 189.0px; animation-timing-function: steps(1, jump-end); } 52.872% { width: 189.0px; animation-timing-function: steps(21, jump-end); } 59.868% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 100% { width: 0.0px; animation-timing-function: steps(1, jump-end); } }
+      @keyframes promptClip2 { 0% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 62.645% { width: 0.0px; animation-timing-function: steps(27, jump-end); } 78.709% { width: 243.0px; animation-timing-function: steps(1, jump-end); } 88.228% { width: 243.0px; animation-timing-function: steps(27, jump-end); } 97.224% { width: 0.0px; animation-timing-function: steps(1, jump-end); } 100% { width: 0.0px; animation-timing-function: steps(1, jump-end); } }
+      .promptClipRect0 { animation: promptClip0 12.606s infinite; }
+.promptClipRect1 { animation: promptClip1 12.606s infinite; }
+.promptClipRect2 { animation: promptClip2 12.606s infinite; }
+      @keyframes promptCursorMove { 0.0% { transform: translateX(0.0px); animation-timing-function: steps(20, jump-end); } 11.899% { transform: translateX(180.0px); animation-timing-function: steps(1, jump-end); } 21.418% { transform: translateX(180.0px); animation-timing-function: steps(20, jump-end); } 28.082% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 100% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 0% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 30.858% { transform: translateX(0.0px); animation-timing-function: steps(21, jump-end); } 43.352% { transform: translateX(189.0px); animation-timing-function: steps(1, jump-end); } 52.872% { transform: translateX(189.0px); animation-timing-function: steps(21, jump-end); } 59.868% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 100% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 0% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 62.645% { transform: translateX(0.0px); animation-timing-function: steps(27, jump-end); } 78.709% { transform: translateX(243.0px); animation-timing-function: steps(1, jump-end); } 88.228% { transform: translateX(243.0px); animation-timing-function: steps(27, jump-end); } 97.224% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } 100% { transform: translateX(0.0px); animation-timing-function: steps(1, jump-end); } }
+      .promptcursor { animation: promptCursorMove 12.606s infinite, blink 1s steps(1) infinite; }
+      
+      .fadein, .swatch { animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+      @keyframes rainFall { from { transform: translateY(-220px); } to { transform: translateY(628px); } }
+      @keyframes scanDown { 0% { transform: translateY(0px); } 100% { transform: translateY(588px); } }
     </style>
     
       <clipPath id="promptClip0">
-        <rect x="79.0" y="502.0" width="90.0" height="20" class="promptClipRect0" />
+        <rect x="77.0" y="518.0" width="180.0" height="20" class="promptClipRect0" />
       </clipPath>
       <clipPath id="promptClip1">
-        <rect x="79.0" y="502.0" width="189.0" height="20" class="promptClipRect1" />
+        <rect x="77.0" y="518.0" width="189.0" height="20" class="promptClipRect1" />
       </clipPath>
       <clipPath id="promptClip2">
-        <rect x="79.0" y="502.0" width="216.0" height="20" class="promptClipRect2" />
+        <rect x="77.0" y="518.0" width="243.0" height="20" class="promptClipRect2" />
       </clipPath>
   </defs>
   
-  <rect x="0" y="0" width="1057" height="574" rx="10" fill="#0a0f0a" />
-  <path d="M0,10 a10,10 0 0 1 10,-10 h1037 a10,10 0 0 1 10,10 v24 h-1057 z"
-        fill="#111914" />
-  <circle cx="24" cy="17" r="6" fill="#ff5f57" />
-  <circle cx="46" cy="17" r="6" fill="#febc2e" />
-  <circle cx="68" cy="17" r="6" fill="#28c840" />
-  <text x="528" y="22" text-anchor="middle" class="titletext">bugnhieuqua@github: ~</text>
-  <line x1="0" y1="34" x2="1057" y2="34" stroke="#1f2740" stroke-width="1" />
+  <rect x="1" y="1" width="898" height="586" rx="12" fill="#070c08" stroke="#00ff66" stroke-opacity="0.38" stroke-width="1.2" />
+  <path d="M1,13 a12,12 0 0 1 12,-12 h874 a12,12 0 0 1 12,12 v23 h-898 z"
+        fill="#101a13" />
+  <circle cx="24" cy="18" r="6" fill="#ff5f57" />
+  <circle cx="46" cy="18" r="6" fill="#febc2e" />
+  <circle cx="68" cy="18" r="6" fill="#28c840" />
+  <text x="450" y="23" text-anchor="middle" class="titletext">bugnhieuqua@github: ~</text>
+  <rect x="804" y="9" width="76" height="18" rx="9" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.45" stroke-width="0.9" />
+  <circle cx="818" cy="18" r="3.5" fill="#00ff66" class="pulse" />
+  <text x="828" y="22" class="statuslbl">ONLINE</text>
+  <line x1="1" y1="36" x2="899" y2="36" stroke="#1a3824" stroke-width="1" />
+
+  <!-- Subtle matrix rain + CRT scanline inside terminal -->
+  <g clip-path="url(#termBodyClip)" opacity="0.16"><text x="54.9" y="0" class="raincol" style="animation-duration:9.93s;animation-delay:-10.23s"><tspan x="54.9" dy="15">/</tspan><tspan x="54.9" dy="15">=</tspan><tspan x="54.9" dy="15">#</tspan><tspan x="54.9" dy="15">~</tspan><tspan x="54.9" dy="15">&gt;</tspan><tspan x="54.9" dy="15">;</tspan><tspan x="54.9" dy="15">1</tspan><tspan x="54.9" dy="15">#</tspan><tspan x="54.9" dy="15">;</tspan><tspan x="54.9" dy="15">/</tspan><tspan x="54.9" dy="15">{</tspan><tspan x="54.9" dy="15">}</tspan><tspan x="54.9" dy="15">&lt;</tspan></text><text x="127.1" y="0" class="raincol" style="animation-duration:9.41s;animation-delay:-0.3s"><tspan x="127.1" dy="15">&gt;</tspan><tspan x="127.1" dy="15">=</tspan><tspan x="127.1" dy="15">*</tspan><tspan x="127.1" dy="15">{</tspan><tspan x="127.1" dy="15">/</tspan><tspan x="127.1" dy="15">=</tspan><tspan x="127.1" dy="15">{</tspan><tspan x="127.1" dy="15">&lt;</tspan><tspan x="127.1" dy="15">{</tspan></text><text x="182.0" y="0" class="raincol" style="animation-duration:9.57s;animation-delay:-4.22s"><tspan x="182.0" dy="15">}</tspan><tspan x="182.0" dy="15">;</tspan><tspan x="182.0" dy="15">}</tspan><tspan x="182.0" dy="15">&gt;</tspan><tspan x="182.0" dy="15">0</tspan><tspan x="182.0" dy="15">#</tspan><tspan x="182.0" dy="15">:</tspan><tspan x="182.0" dy="15">#</tspan><tspan x="182.0" dy="15">{</tspan><tspan x="182.0" dy="15">&gt;</tspan><tspan x="182.0" dy="15">=</tspan><tspan x="182.0" dy="15">*</tspan><tspan x="182.0" dy="15">*</tspan><tspan x="182.0" dy="15">1</tspan></text><text x="234.5" y="0" class="raincol" style="animation-duration:13.86s;animation-delay:-10.6s"><tspan x="234.5" dy="15">=</tspan><tspan x="234.5" dy="15">=</tspan><tspan x="234.5" dy="15">#</tspan><tspan x="234.5" dy="15">0</tspan><tspan x="234.5" dy="15">*</tspan><tspan x="234.5" dy="15">.</tspan><tspan x="234.5" dy="15">&lt;</tspan><tspan x="234.5" dy="15">*</tspan><tspan x="234.5" dy="15">=</tspan><tspan x="234.5" dy="15">$</tspan><tspan x="234.5" dy="15">&gt;</tspan><tspan x="234.5" dy="15">;</tspan><tspan x="234.5" dy="15">+</tspan></text><text x="299.7" y="0" class="raincol" style="animation-duration:13.91s;animation-delay:-4.87s"><tspan x="299.7" dy="15">{</tspan><tspan x="299.7" dy="15">{</tspan><tspan x="299.7" dy="15">+</tspan><tspan x="299.7" dy="15">0</tspan><tspan x="299.7" dy="15">*</tspan><tspan x="299.7" dy="15">0</tspan><tspan x="299.7" dy="15">0</tspan><tspan x="299.7" dy="15">$</tspan><tspan x="299.7" dy="15">&gt;</tspan><tspan x="299.7" dy="15">#</tspan><tspan x="299.7" dy="15">0</tspan><tspan x="299.7" dy="15">}</tspan><tspan x="299.7" dy="15">&lt;</tspan></text><text x="365.7" y="0" class="raincol" style="animation-duration:10.73s;animation-delay:-1.14s"><tspan x="365.7" dy="15">.</tspan><tspan x="365.7" dy="15">}</tspan><tspan x="365.7" dy="15">#</tspan><tspan x="365.7" dy="15">&gt;</tspan><tspan x="365.7" dy="15">~</tspan><tspan x="365.7" dy="15">=</tspan><tspan x="365.7" dy="15">:</tspan><tspan x="365.7" dy="15">*</tspan><tspan x="365.7" dy="15">0</tspan><tspan x="365.7" dy="15">/</tspan><tspan x="365.7" dy="15">$</tspan><tspan x="365.7" dy="15">0</tspan><tspan x="365.7" dy="15">#</tspan><tspan x="365.7" dy="15">1</tspan></text><text x="417.9" y="0" class="raincol" style="animation-duration:12.25s;animation-delay:-6.34s"><tspan x="417.9" dy="15">=</tspan><tspan x="417.9" dy="15">}</tspan><tspan x="417.9" dy="15">0</tspan><tspan x="417.9" dy="15">&lt;</tspan><tspan x="417.9" dy="15">.</tspan><tspan x="417.9" dy="15">+</tspan><tspan x="417.9" dy="15">#</tspan><tspan x="417.9" dy="15">/</tspan><tspan x="417.9" dy="15">1</tspan></text><text x="481.8" y="0" class="raincol" style="animation-duration:12.95s;animation-delay:-0.35s"><tspan x="481.8" dy="15">0</tspan><tspan x="481.8" dy="15">&lt;</tspan><tspan x="481.8" dy="15">:</tspan><tspan x="481.8" dy="15">;</tspan><tspan x="481.8" dy="15">&gt;</tspan><tspan x="481.8" dy="15">&gt;</tspan><tspan x="481.8" dy="15">&gt;</tspan><tspan x="481.8" dy="15">1</tspan><tspan x="481.8" dy="15">:</tspan></text><text x="546.5" y="0" class="raincol" style="animation-duration:13.5s;animation-delay:-10.12s"><tspan x="546.5" dy="15">;</tspan><tspan x="546.5" dy="15">;</tspan><tspan x="546.5" dy="15">&gt;</tspan><tspan x="546.5" dy="15">:</tspan><tspan x="546.5" dy="15">{</tspan><tspan x="546.5" dy="15">{</tspan><tspan x="546.5" dy="15">&gt;</tspan><tspan x="546.5" dy="15">.</tspan><tspan x="546.5" dy="15">*</tspan><tspan x="546.5" dy="15">#</tspan><tspan x="546.5" dy="15">=</tspan><tspan x="546.5" dy="15">&gt;</tspan><tspan x="546.5" dy="15">{</tspan></text><text x="607.4" y="0" class="raincol" style="animation-duration:13.06s;animation-delay:-4.16s"><tspan x="607.4" dy="15">#</tspan><tspan x="607.4" dy="15">&gt;</tspan><tspan x="607.4" dy="15">}</tspan><tspan x="607.4" dy="15">~</tspan><tspan x="607.4" dy="15">/</tspan><tspan x="607.4" dy="15">&gt;</tspan><tspan x="607.4" dy="15">/</tspan><tspan x="607.4" dy="15">+</tspan><tspan x="607.4" dy="15">{</tspan><tspan x="607.4" dy="15">~</tspan><tspan x="607.4" dy="15">*</tspan><tspan x="607.4" dy="15">*</tspan></text><text x="653.9" y="0" class="raincol" style="animation-duration:12.2s;animation-delay:-11.72s"><tspan x="653.9" dy="15">$</tspan><tspan x="653.9" dy="15">{</tspan><tspan x="653.9" dy="15">+</tspan><tspan x="653.9" dy="15">:</tspan><tspan x="653.9" dy="15">.</tspan><tspan x="653.9" dy="15">#</tspan><tspan x="653.9" dy="15">{</tspan><tspan x="653.9" dy="15">*</tspan><tspan x="653.9" dy="15">.</tspan><tspan x="653.9" dy="15">0</tspan><tspan x="653.9" dy="15">0</tspan></text><text x="726.5" y="0" class="raincol" style="animation-duration:9.03s;animation-delay:-6.21s"><tspan x="726.5" dy="15">{</tspan><tspan x="726.5" dy="15">+</tspan><tspan x="726.5" dy="15">&gt;</tspan><tspan x="726.5" dy="15">&lt;</tspan><tspan x="726.5" dy="15">0</tspan><tspan x="726.5" dy="15">&gt;</tspan><tspan x="726.5" dy="15">&lt;</tspan><tspan x="726.5" dy="15">~</tspan><tspan x="726.5" dy="15">+</tspan><tspan x="726.5" dy="15">;</tspan><tspan x="726.5" dy="15">{</tspan></text><text x="778.6" y="0" class="raincol" style="animation-duration:13.57s;animation-delay:-9.49s"><tspan x="778.6" dy="15">*</tspan><tspan x="778.6" dy="15">}</tspan><tspan x="778.6" dy="15">&lt;</tspan><tspan x="778.6" dy="15">#</tspan><tspan x="778.6" dy="15">*</tspan><tspan x="778.6" dy="15">.</tspan><tspan x="778.6" dy="15">=</tspan><tspan x="778.6" dy="15">:</tspan><tspan x="778.6" dy="15">1</tspan></text><text x="833.6" y="0" class="raincol" style="animation-duration:7.92s;animation-delay:-10.98s"><tspan x="833.6" dy="15">&gt;</tspan><tspan x="833.6" dy="15">$</tspan><tspan x="833.6" dy="15">0</tspan><tspan x="833.6" dy="15">#</tspan><tspan x="833.6" dy="15">{</tspan><tspan x="833.6" dy="15">.</tspan><tspan x="833.6" dy="15">*</tspan><tspan x="833.6" dy="15">$</tspan><tspan x="833.6" dy="15">$</tspan><tspan x="833.6" dy="15">~</tspan><tspan x="833.6" dy="15">&lt;</tspan><tspan x="833.6" dy="15">1</tspan><tspan x="833.6" dy="15">}</tspan></text></g>
+  <g clip-path="url(#termBodyClip)">
+    <rect x="0" y="12" width="900" height="24" fill="#00ff66" opacity="0.045" class="scanline" />
+  </g>
 
   
-      <text x="34" y="134.0" class="art fadein" style="animation-delay:0.0s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">         ::::::::::::::::::::::::       </text>
-      <text x="34" y="149.0" class="art fadein" style="animation-delay:0.045s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">     :::::::::+++++++:::::::::::::      </text>
-      <text x="34" y="164.0" class="art fadein" style="animation-delay:0.09s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  :: :++++++++++++:::::::::::::::       </text>
-      <text x="34" y="179.0" class="art fadein" style="animation-delay:0.135s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve"> :::::+++++++++::        ::::::::    :::</text>
-      <text x="34" y="194.0" class="art fadein" style="animation-delay:0.18s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::++++++++:..           :::::::   :::</text>
-      <text x="34" y="209.0" class="art fadein" style="animation-delay:0.225s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::+++++++:  ..       ...::::::::  :::</text>
-      <text x="34" y="224.0" class="art fadein" style="animation-delay:0.27s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::+++++++:..:++:::   ...:+::::::  :::</text>
-      <text x="34" y="239.0" class="art fadein" style="animation-delay:0.315s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::++++++++.:++++++::  ..+++:::::: :::</text>
-      <text x="34" y="254.0" class="art fadein" style="animation-delay:0.36s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::::++++++::::::+ ::: :.++++::::: :::</text>
-      <text x="34" y="269.0" class="art fadein" style="animation-delay:0.405s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::::::+++++++::++::+::: :++:..  . :::</text>
-      <text x="34" y="284.0" class="art fadein" style="animation-delay:0.45s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">::::::::::::::+++++:::+:   ::::     .:::</text>
-      <text x="34" y="299.0" class="art fadein" style="animation-delay:0.495s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">:::::::::::::::++++::::   :::::.   . :::</text>
-      <text x="34" y="314.0" class="art fadein" style="animation-delay:0.54s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">::::    ::::::::++:::    ::::::      :::</text>
-      <text x="34" y="329.0" class="art fadein" style="animation-delay:0.585s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">::::          : ::::::   ::::  ..   .:::</text>
-      <text x="34" y="344.0" class="art fadein" style="animation-delay:0.63s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">::::            :+::     ..  .        .:</text>
-      <text x="34" y="359.0" class="art fadein" style="animation-delay:0.675s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve"> :::            .:+:     . ..          :</text>
-      <text x="34" y="374.0" class="art fadein" style="animation-delay:0.72s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">            ..  ..::     ..            :</text>
-      <text x="34" y="389.0" class="art fadein" style="animation-delay:0.765s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">           ..  ... ::: ....             </text>
-      <text x="34" y="404.0" class="art fadein" style="animation-delay:0.81s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                 :  :: :::: .           </text>
-      <text x="34" y="419.0" class="art fadein" style="animation-delay:0.855s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">..        ::::::::::::::::::.           </text>
-      <text x="34" y="434.0" class="art fadein" style="animation-delay:0.9s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                            .           </text>
-      <text x="34" y="449.0" class="art fadein" style="animation-delay:0.945s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                  : :  :    .           </text>
+      <text x="32" y="154.0" class="art fadein" style="animation-delay:0.0s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">       **####%%%%%%%%%%%%%%%%####*      </text>
+      <text x="32" y="169.0" class="art fadein" style="animation-delay:0.035s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">     ###%%%%%@@@@@@@@@@%%%%%%###***     </text>
+      <text x="32" y="184.0" class="art fadein" style="animation-delay:0.07s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">  ##+@@@@@@@@@@@@@#*#*##%%%%%###**   ## </text>
+      <text x="32" y="199.0" class="art fadein" style="animation-delay:0.105s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">###%*@@@@@@@@@@%*        #%@%%##***+ %##</text>
+      <text x="32" y="214.0" class="art fadein" style="animation-delay:0.14s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">##%%*@@@@@@@@%-..:-::--    ######**++%%#</text>
+      <text x="32" y="229.0" class="art fadein" style="animation-delay:0.175s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">#%%%*@@@@@@@%-..---   ::::.*%##%##**+%%%</text>
+      <text x="32" y="244.0" class="art fadein" style="animation-delay:0.21s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">#%%@*@@@@@@@*.:#@@%#**  :..%@@%%##**+%%%</text>
+      <text x="32" y="259.0" class="art fadein" style="animation-delay:0.245s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">%%%@*@@@@@@@%:+@@@@@@##**--@@@@%###*+%%%</text>
+      <text x="32" y="274.0" class="art fadein" style="animation-delay:0.28s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">%%%@*%%@@@@@@*%%*+@@***+##=%@@@@%###+%%%</text>
+      <text x="32" y="289.0" class="art fadein" style="animation-delay:0.315s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">%%%%*#%%%@@@@@@@%%@@#%@@%# #@@#::..=+%%%</text>
+      <text x="32" y="304.0" class="art fadein" style="animation-delay:0.35s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">#%%%*##%%@@@%@@@@@@%*%@%   %%%*.....=%%%</text>
+      <text x="32" y="319.0" class="art fadein" style="animation-delay:0.385s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">#%%%**###%%%%%%@@@%#*#%   %%%##=...: %%%</text>
+      <text x="32" y="334.0" class="art fadein" style="animation-delay:0.42s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">##%%+ ***######%@@@%#*#  *%###*  ..- %%%</text>
+      <text x="32" y="349.0" class="art fadein" style="animation-delay:0.455s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">###%+  * *******%%%##*   *#***+-....:*%#</text>
+      <text x="32" y="364.0" class="art fadein" style="animation-delay:0.49s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">####+           #@%#=    -.=+-........-#</text>
+      <text x="32" y="379.0" class="art fadein" style="animation-delay:0.525s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">####=-          =@@@*    :..:..........*</text>
+      <text x="32" y="394.0" class="art fadein" style="animation-delay:0.56s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve"> ###        -:  :-%% *   :.............*</text>
+      <text x="32" y="409.0" class="art fadein" style="animation-delay:0.595s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">     -  -:::.: :..=#*# :...............+</text>
+      <text x="32" y="424.0" class="art fadein" style="animation-delay:0.63s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">          ++++++++++++++++++-.......... </text>
+      <text x="32" y="439.0" class="art fadein" style="animation-delay:0.665s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">===== ++++******************=..........=</text>
+      <text x="32" y="454.0" class="art fadein" style="animation-delay:0.7s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">                  * *  *    :.........  </text>
+      <text x="32" y="469.0" class="art fadein" style="animation-delay:0.735s" textLength="336.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">               ########%#   :.........  </text>
 
-  <text x="416.0" y="94" class="header fadein" style="animation-delay:0.35s">bugnhieuqua@github</text>
-  <line x1="416.0" y1="104" x2="604.0" y2="104" class="rule" />
+  <text x="410.0" y="94" class="header fadein" filter="url(#txtGlow)" style="animation-delay:0.25s">bugnhieuqua@github</text>
+  <line x1="410.0" y1="104" x2="606.0" y2="104" class="rule" />
   
-      <text x="416.0" y="134" class="fieldline typewriter" style="animation-delay:0.50s"><tspan class="label">Role:</tspan> <tspan class="value">cs student</tspan></text>
-      <text x="416.0" y="156" class="fieldline typewriter" style="animation-delay:0.56s"><tspan class="label">Focus:</tspan> <tspan class="value">web, 3d &amp; software development</tspan></text>
-      <text x="416.0" y="178" class="fieldline typewriter" style="animation-delay:0.62s"><tspan class="label">Environment:</tspan> <tspan class="value">windows, vscode, visual studio, git</tspan></text>
-      <text x="416.0" y="200" class="fieldline typewriter" style="animation-delay:0.68s"><tspan class="label">Contact.GitHub:</tspan> <tspan class="value">github.com/bugnhieuqua</tspan></text>
-      <text x="416.0" y="222" class="fieldline typewriter" style="animation-delay:0.74s"><tspan class="label">Contact.Email:</tspan> <tspan class="value">daithang558@gmail.com</tspan></text>
-      <text x="416.0" y="244" class="fieldline typewriter" style="animation-delay:0.80s"><tspan class="label">GitHub.Repos:</tspan> <tspan class="value">27</tspan></text>
-      <text x="416.0" y="266" class="fieldline typewriter" style="animation-delay:0.86s"><tspan class="label">GitHub.Stars:</tspan> <tspan class="value">0</tspan></text>
-      <text x="416.0" y="288" class="fieldline typewriter" style="animation-delay:0.92s"><tspan class="label">GitHub.Followers:</tspan> <tspan class="value">1</tspan></text>
-      <text x="416.0" y="310" class="fieldline typewriter" style="animation-delay:0.98s"><tspan class="label">GitHub.Languages:</tspan> <tspan class="value">HTML 33%, C# 24%, JavaScript 21%, TypeScript 11%, CSS 6%</tspan></text>
-      <text x="416.0" y="332" class="fieldline typewriter" style="animation-delay:1.04s"><tspan class="label">GitHub.Contributions:</tspan> <tspan class="value">N/A</tspan></text>
+      <text x="410.0" y="132" class="fieldline fadein" style="animation-delay:0.35s"><tspan class="label">Role:</tspan> <tspan class="value">cs student</tspan></text>
+      <text x="410.0" y="154" class="fieldline fadein" style="animation-delay:0.40s"><tspan class="label">Focus:</tspan> <tspan class="value">web, 3d &amp; software development</tspan></text>
+      <text x="410.0" y="176" class="fieldline fadein" style="animation-delay:0.45s"><tspan class="label">Environment:</tspan> <tspan class="value">windows, vscode, visual studio, git</tspan></text>
+      <text x="410.0" y="198" class="fieldline fadein" style="animation-delay:0.50s"><tspan class="label">Contact.GitHub:</tspan> <tspan class="value">github.com/bugnhieuqua</tspan></text>
+      <text x="410.0" y="220" class="fieldline fadein" style="animation-delay:0.55s"><tspan class="label">Contact.Email:</tspan> <tspan class="value">daithang558@gmail.com</tspan></text>
+      <text x="410.0" y="242" class="fieldline fadein" style="animation-delay:0.60s"><tspan class="label">GitHub.Repos:</tspan> <tspan class="value">N/A</tspan></text>
+      <text x="410.0" y="264" class="fieldline fadein" style="animation-delay:0.65s"><tspan class="label">GitHub.Stars:</tspan> <tspan class="value">N/A</tspan></text>
+      <text x="410.0" y="286" class="fieldline fadein" style="animation-delay:0.70s"><tspan class="label">GitHub.Followers:</tspan> <tspan class="value">N/A</tspan></text>
+      <text x="410.0" y="308" class="fieldline fadein" style="animation-delay:0.75s"><tspan class="label">GitHub.Contributions:</tspan> <tspan class="value">N/A</tspan></text>
   
-      <rect x="416.0" y="368.0" width="20" height="20" rx="3" fill="#0a0f0a" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.10s" />
-      <rect x="444.0" y="368.0" width="20" height="20" rx="3" fill="#003b00" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.15s" />
-      <rect x="472.0" y="368.0" width="20" height="20" rx="3" fill="#008f11" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.20s" />
-      <rect x="500.0" y="368.0" width="20" height="20" rx="3" fill="#00ff41" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.25s" />
-      <rect x="528.0" y="368.0" width="20" height="20" rx="3" fill="#3ddc84" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.30s" />
-      <rect x="556.0" y="368.0" width="20" height="20" rx="3" fill="#70f5a8" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.35s" />
-      <rect x="584.0" y="368.0" width="20" height="20" rx="3" fill="#b5f7d2" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.40s" />
-      <rect x="612.0" y="368.0" width="20" height="20" rx="3" fill="#e8fff2" stroke="#2a3350" stroke-width="1" class="swatch" style="animation-delay:1.45s" />
+  
+      <rect x="410.0" y="352.0" width="18" height="18" rx="3" fill="#070c08" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.20s" />
+      <rect x="436.0" y="352.0" width="18" height="18" rx="3" fill="#003b00" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.24s" />
+      <rect x="462.0" y="352.0" width="18" height="18" rx="3" fill="#008f11" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.28s" />
+      <rect x="488.0" y="352.0" width="18" height="18" rx="3" fill="#00ff41" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.32s" />
+      <rect x="514.0" y="352.0" width="18" height="18" rx="3" fill="#3ddc84" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.36s" />
+      <rect x="540.0" y="352.0" width="18" height="18" rx="3" fill="#70f5a8" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.40s" />
+      <rect x="566.0" y="352.0" width="18" height="18" rx="3" fill="#b5f7d2" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.44s" />
+      <rect x="592.0" y="352.0" width="18" height="18" rx="3" fill="#e8fff2" stroke="#1f3b28" stroke-width="1" class="swatch" style="animation-delay:1.48s" />
 
-  <text x="34" y="492.0" class="prompt">┌──(bugnhieuqua@github-[~]</text>
-  <text x="34" y="516.0" class="prompt">└─$ </text>
+  <text x="32" y="508.0" class="prompt">┌──(bugnhieuqua@github)-[~]</text>
+  <text x="32" y="532.0" class="prompt">└─$ </text>
   
-      <text x="79.0" y="516.0" class="promptcmd" clip-path="url(#promptClip0)" textLength="90.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">cs student</text>
-      <text x="79.0" y="516.0" class="promptcmd" clip-path="url(#promptClip1)" textLength="189.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">3d web &amp; software dev</text>
-      <text x="79.0" y="516.0" class="promptcmd" clip-path="url(#promptClip2)" textLength="216.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">coding &amp; building things</text>
-  <rect x="79.0" y="502.0" width="8" height="16" class="promptcursor" />
+      <text x="77.0" y="532.0" class="promptcmd" clip-path="url(#promptClip0)" textLength="180.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">cs student @ nghe an</text>
+      <text x="77.0" y="532.0" class="promptcmd" clip-path="url(#promptClip1)" textLength="189.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">3d web &amp; unity c# dev</text>
+      <text x="77.0" y="532.0" class="promptcmd" clip-path="url(#promptClip2)" textLength="243.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">building interactive things</text>
+  <rect x="77.0" y="518.0" width="8" height="16" class="promptcursor" />
 </svg>

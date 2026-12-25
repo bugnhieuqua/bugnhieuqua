@@ -1,0 +1,23 @@
+<svg width="900" height="96" viewBox="0 0 900 96" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="footerClip">
+      <rect x="1" y="1" width="898" height="94" rx="12" />
+    </clipPath>
+    <style>
+      .eof { font-family: 'Courier New', monospace; font-size: 12px; fill: #d9ffe6; letter-spacing: 1.5px; }
+      .w1 { animation: slideWave 10s linear infinite; }
+      .w2 { animation: slideWave 14s linear infinite reverse; }
+      @keyframes slideWave { from { transform: translateX(0); } to { transform: translateX(-450px); } }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="898" height="94" rx="12" fill="#070c08" stroke="#00ff66" stroke-opacity="0.32" stroke-width="1.2" />
+  <g clip-path="url(#footerClip)">
+    <g class="w1" opacity="0.28">
+      <path d="M0,48 Q112.5,18 225,48 T450,48 T675,48 T900,48 T1125,48 T1350,48 L1350,96 L0,96 Z" fill="#008f11" />
+    </g>
+    <g class="w2" opacity="0.20">
+      <path d="M0,58 Q112.5,32 225,58 T450,58 T675,58 T900,58 T1125,58 T1350,58 L1350,96 L0,96 Z" fill="#00ff66" />
+    </g>
+  </g>
+  <text x="450" y="54" text-anchor="middle" class="eof">// EOF  •  bugnhieuqua@github  •  daithang558@gmail.com //</text>
+</svg>
