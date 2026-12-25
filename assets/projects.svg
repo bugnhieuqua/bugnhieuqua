@@ -20,26 +20,26 @@
   <g class="card" style="animation-delay:0.12s">
     <rect x="28" y="58" width="412" height="104" rx="9" fill="#0c140e" stroke="#00ff66" stroke-opacity="0.3" stroke-width="1" />
     <rect x="29" y="59" width="410" height="3" rx="1.5" fill="#00ff66" opacity="0.45" />
-    <text x="44" y="84" class="reponame">&gt;_ NOVIARA</text>
+    <text x="44" y="84" class="reponame">&gt;_ LoiChucNoel</text>
     <rect x="376" y="71" width="50" height="16" rx="8" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.35" stroke-width="0.8" />
     <text x="401" y="82" text-anchor="middle" class="tag">PUBLIC</text>
-    <text x="44" y="104" class="desc">Active software &amp; web project on GitHub</text>
-    <circle cx="48" cy="145" r="4" fill="#f1e05a" />
-    <text x="58" y="149" class="meta">JavaScript</text>
+    <text x="44" y="104" class="desc">Active project on github.com/bugnhieuqua</text>
+    <circle cx="48" cy="145" r="4" fill="#e34f26" />
+    <text x="58" y="149" class="meta">HTML</text>
     <text x="163" y="149" class="meta">★ 0   ⑂ 0</text>
-    <text x="426" y="149" text-anchor="end" class="meta-muted">Updated 2026-12</text>
+    <text x="426" y="149" text-anchor="end" class="meta-muted">Updated 2026-12-24</text>
   </g>
   <g class="card" style="animation-delay:0.22s">
     <rect x="460" y="58" width="412" height="104" rx="9" fill="#0c140e" stroke="#00ff66" stroke-opacity="0.3" stroke-width="1" />
     <rect x="461" y="59" width="410" height="3" rx="1.5" fill="#00ff66" opacity="0.45" />
-    <text x="476" y="84" class="reponame">&gt;_ GiangSinh</text>
+    <text x="476" y="84" class="reponame">&gt;_ COW-AI</text>
     <rect x="808" y="71" width="50" height="16" rx="8" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.35" stroke-width="0.8" />
     <text x="833" y="82" text-anchor="middle" class="tag">PUBLIC</text>
-    <text x="476" y="104" class="desc">Interactive 3D Christmas web experience</text>
-    <circle cx="480" cy="145" r="4" fill="#e34f26" />
-    <text x="490" y="149" class="meta">HTML</text>
+    <text x="476" y="104" class="desc">COW-AI AI đa tác nhân</text>
+    <circle cx="480" cy="145" r="4" fill="#f1e05a" />
+    <text x="490" y="149" class="meta">JavaScript</text>
     <text x="595" y="149" class="meta">★ 0   ⑂ 0</text>
-    <text x="858" y="149" text-anchor="end" class="meta-muted">Updated 2026-12</text>
+    <text x="858" y="149" text-anchor="end" class="meta-muted">Updated 2026-12-22</text>
   </g>
   <g class="card" style="animation-delay:0.32s">
     <rect x="28" y="178" width="412" height="104" rx="9" fill="#0c140e" stroke="#00ff66" stroke-opacity="0.3" stroke-width="1" />
@@ -47,22 +47,22 @@
     <text x="44" y="204" class="reponame">&gt;_ datahub</text>
     <rect x="376" y="191" width="50" height="16" rx="8" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.35" stroke-width="0.8" />
     <text x="401" y="202" text-anchor="middle" class="tag">PUBLIC</text>
-    <text x="44" y="224" class="desc">Data management &amp; tooling repository</text>
+    <text x="44" y="224" class="desc">Active project on github.com/bugnhieuqua</text>
     <circle cx="48" cy="265" r="4" fill="#3178c6" />
     <text x="58" y="269" class="meta">TypeScript</text>
     <text x="163" y="269" class="meta">★ 0   ⑂ 0</text>
-    <text x="426" y="269" text-anchor="end" class="meta-muted">Updated 2026-12</text>
+    <text x="426" y="269" text-anchor="end" class="meta-muted">Updated 2026-12-21</text>
   </g>
   <g class="card" style="animation-delay:0.42s">
     <rect x="460" y="178" width="412" height="104" rx="9" fill="#0c140e" stroke="#00ff66" stroke-opacity="0.3" stroke-width="1" />
     <rect x="461" y="179" width="410" height="3" rx="1.5" fill="#00ff66" opacity="0.45" />
-    <text x="476" y="204" class="reponame">&gt;_ AI_Chatbot</text>
+    <text x="476" y="204" class="reponame">&gt;_ GiangSinh</text>
     <rect x="808" y="191" width="50" height="16" rx="8" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.35" stroke-width="0.8" />
     <text x="833" y="202" text-anchor="middle" class="tag">PUBLIC</text>
-    <text x="476" y="224" class="desc">AI chatbot web application</text>
-    <circle cx="480" cy="265" r="4" fill="#f1e05a" />
-    <text x="490" y="269" class="meta">JavaScript</text>
+    <text x="476" y="224" class="desc">Active project on github.com/bugnhieuqua</text>
+    <circle cx="480" cy="265" r="4" fill="#e34f26" />
+    <text x="490" y="269" class="meta">HTML</text>
     <text x="595" y="269" class="meta">★ 0   ⑂ 0</text>
-    <text x="858" y="269" text-anchor="end" class="meta-muted">Updated 2026-12</text>
+    <text x="858" y="269" text-anchor="end" class="meta-muted">Updated 2026-12-20</text>
   </g>
 </svg>
