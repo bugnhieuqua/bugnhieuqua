@@ -22,42 +22,37 @@ from xml.sax.saxutils import escape as xml_escape
 
 random.seed()
 
-LOGIN = os.environ.get("GITHUB_LOGIN", "kali")
+LOGIN = os.environ.get("GITHUB_LOGIN", "bugnhieuqua")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 OUT_PATH = os.environ.get("OUT_PATH", "assets/profile.svg")
 
 # ---------------------------------------------------------------------------
 # Field list shown on the right, neofetch-style.
+# Languages & stack are auto-detected from your GitHub repositories.
 # ---------------------------------------------------------------------------
 PROFILE_FIELDS = [
-    ("Role", "informatics student"),
-    ("Focus", "junior web developer & cybersecurity enthusiast"),
-    ("Stack.Frontend", "html, css, javascript"),
-    ("Stack.Backend", "php, laravel, codeigniter"),
-    ("Stack.Scripting", "python"),
-    ("Stack.Database", "mysql"),
-    ("Stack.Security", "burp suite"),
-    ("Environment", "linux, git, github, vscode"),
-    ("Interests", "cybersecurity"),
+    ("Role", "cs student"),
+    ("Focus", "web, 3d & software development"),
+    ("Environment", "windows, vscode, visual studio, git"),
     ("Contact.GitHub", f"github.com/{LOGIN}"),
-    ("Contact.Telegram", "t.me/pangeran1337"),
+    ("Contact.Email", "daithang558@gmail.com"),
 ]
 
-# ---- Kali color scheme -----------------------------------------------------
-BG_COLOR = "#0b1120"          # terminal window background (deep navy)
-TITLEBAR_COLOR = "#141c30"    # title bar strip
-TITLE_TEXT_COLOR = "#7f8aa6"
-ACCENT = "#5dc9f2"             # ASCII art color (light blue dots)
-HEADER_COLOR = "#e8384f"       # bold red "login@login" header + prompt user/path
-LABEL_COLOR = "#ffffff"        # bold field labels
-VALUE_COLOR = "#5dc9f2"        # field values (cyan/blue)
-PALETTE = ["#0b1120", "#e8384f", "#3ddc84", "#ffd166", "#4d8cff",
-           "#b16cff", "#39e0d0", "#e8e8e8"]
+# ---- Matrix Hacker color scheme --------------------------------------------
+BG_COLOR = "#0a0f0a"          # terminal window background (deep matrix black)
+TITLEBAR_COLOR = "#111914"    # title bar strip
+TITLE_TEXT_COLOR = "#5c8a6b"
+ACCENT = "#3ddc84"             # ASCII art color (matrix green)
+HEADER_COLOR = "#00ff66"       # bright matrix green header + prompt
+LABEL_COLOR = "#d4f7e2"        # bold field labels (mint white)
+VALUE_COLOR = "#3ddc84"        # field values (matrix green)
+PALETTE = ["#0a0f0a", "#003b00", "#008f11", "#00ff41",
+           "#3ddc84", "#70f5a8", "#b5f7d2", "#e8fff2"]
 
 PROMPT_COMMANDS = [
-    "informatics student",
-    "junior web developer",
-    "cybersecurity enthusiast",
+    "cs student",
+    "3d web & software dev",
+    "coding & building things",
 ]
 PROMPT_TYPE_SPEED = 0.08
 PROMPT_DELETE_SPEED = 0.045
@@ -79,7 +74,7 @@ def find_avatar():
     explicit = os.environ.get("AVATAR_PATH")
     if explicit and os.path.exists(explicit):
         return explicit
-    for pattern in ("assets/avatar.*", "avatar.*", ".github/avatar.*"):
+    for pattern in ("assets/Thang.*", "assets/avatar.*", "avatar.*", ".github/avatar.*"):
         matches = glob.glob(pattern)
         if matches:
             return matches[0]
@@ -259,13 +254,13 @@ def fetch_github_stats(login, token):
         "repos": "N/A", "stars": "N/A", "followers": "N/A",
         "contributions": "N/A", "top_languages": "N/A",
     }
-    if not token:
-        return stats
     try:
         import requests
         from datetime import datetime, timezone
 
-        headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+        headers = {"Accept": "application/vnd.github+json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
 
         user_resp = requests.get(f"https://api.github.com/users/{login}", headers=headers, timeout=15)
         user_resp.raise_for_status()
@@ -288,67 +283,88 @@ def fetch_github_stats(login, token):
             repos.extend(page_repos)
             repos_url = repos_resp.links.get("next", {}).get("url")
 
-        stats["stars"] = str(sum(r.get("stargazers_count", 0) for r in repos if not r.get("fork")))
+        own_repos = [r for r in repos if not r.get("fork")]
+        stats["stars"] = str(sum(r.get("stargazers_count", 0) for r in own_repos))
 
-        lang_count = {}
-        for r in repos:
+        # Auto-detect languages by total code bytes across all owned non-fork repos.
+        lang_bytes = {}
+        for r in own_repos:
+            lang_url = r.get("languages_url")
+            if lang_url:
+                try:
+                    l_resp = requests.get(lang_url, headers=headers, timeout=10)
+                    if l_resp.status_code == 200:
+                        for lang, byte_count in l_resp.json().items():
+                            lang_bytes[lang] = lang_bytes.get(lang, 0) + byte_count
+                        continue
+                except Exception:
+                    pass
             lang = r.get("language")
             if lang:
-                lang_count[lang] = lang_count.get(lang, 0) + 1
-        top_langs = sorted(lang_count, key=lang_count.get, reverse=True)[:4]
-        stats["top_languages"] = ", ".join(top_langs) if top_langs else "N/A"
+                lang_bytes[lang] = lang_bytes.get(lang, 0) + 1
 
-        # GitHub contributions for the current year via GraphQL API.
-        current_year = datetime.now(timezone.utc).year
-        from_date = f"{current_year}-01-01T00:00:00Z"
-        to_date = f"{current_year}-12-31T23:59:59Z"
+        if lang_bytes:
+            total_bytes = sum(lang_bytes.values())
+            top_items = sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)[:5]
+            if total_bytes > len(own_repos):
+                stats["top_languages"] = ", ".join(
+                    f"{lang} {round(cnt / total_bytes * 100)}%" for lang, cnt in top_items
+                )
+            else:
+                stats["top_languages"] = ", ".join(lang for lang, _ in top_items)
 
-        graphql_query = """
-        query($login: String!, $from: DateTime!, $to: DateTime!) {
-          user(login: $login) {
-            contributionsCollection(from: $from, to: $to) {
-              contributionCalendar {
-                totalContributions
+        # GitHub contributions for the current year via GraphQL API (requires token).
+        if token:
+            current_year = datetime.now(timezone.utc).year
+            from_date = f"{current_year}-01-01T00:00:00Z"
+            to_date = f"{current_year}-12-31T23:59:59Z"
+
+            graphql_query = """
+            query($login: String!, $from: DateTime!, $to: DateTime!) {
+              user(login: $login) {
+                contributionsCollection(from: $from, to: $to) {
+                  contributionCalendar {
+                    totalContributions
+                  }
+                }
               }
             }
-          }
-        }
-        """
+            """
 
-        graphql_resp = requests.post(
-            "https://api.github.com/graphql",
-            headers=headers,
-            json={
-                "query": graphql_query,
-                "variables": {
-                    "login": login,
-                    "from": from_date,
-                    "to": to_date,
+            graphql_resp = requests.post(
+                "https://api.github.com/graphql",
+                headers=headers,
+                json={
+                    "query": graphql_query,
+                    "variables": {
+                        "login": login,
+                        "from": from_date,
+                        "to": to_date,
+                    },
                 },
-            },
-            timeout=15,
-        )
-        graphql_resp.raise_for_status()
-        graphql_data = graphql_resp.json()
-
-        if graphql_data.get("errors"):
-            print(
-                f"warning: failed to fetch GitHub contributions: {graphql_data['errors']}",
-                file=sys.stderr,
+                timeout=15,
             )
-        else:
-            user_data = graphql_data.get("data", {}).get("user")
-            if user_data:
-                contributions = user_data.get(
-                    "contributionsCollection", {}
-                ).get(
-                    "contributionCalendar", {}
-                ).get(
-                    "totalContributions"
-                )
+            graphql_resp.raise_for_status()
+            graphql_data = graphql_resp.json()
 
-                if contributions is not None:
-                    stats["contributions"] = str(contributions)
+            if graphql_data.get("errors"):
+                print(
+                    f"warning: failed to fetch GitHub contributions: {graphql_data['errors']}",
+                    file=sys.stderr,
+                )
+            else:
+                user_data = graphql_data.get("data", {}).get("user")
+                if user_data:
+                    contributions = user_data.get(
+                        "contributionsCollection", {}
+                    ).get(
+                        "contributionCalendar", {}
+                    ).get(
+                        "totalContributions"
+                    )
+
+                    if contributions is not None:
+                        stats["contributions"] = str(contributions)
 
     except Exception as e:
         print(f"warning: failed to fetch live stats: {e}", file=sys.stderr)

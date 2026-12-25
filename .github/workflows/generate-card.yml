@@ -34,8 +34,9 @@ jobs:
         run: pip install pillow requests numpy
       - name: Generate animated ASCII profile card
         env:
-          GITHUB_LOGIN: pangeran-droid
+          GITHUB_LOGIN: bugnhieuqua
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AVATAR_PATH: assets/Thang.png
           OUT_PATH: assets/profile.svg
         run: python scripts/generate_card.py
       - name: Commit and push if changed
