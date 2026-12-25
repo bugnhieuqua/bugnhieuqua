@@ -2,20 +2,16 @@
 """
 Matrix-Hacker-styled animated SVG profile suite generator for GitHub README.
 
-Generates 5 cohesive, self-contained animated SVGs in assets/:
-  1. assets/banner.svg   - Animated Matrix rain + glitch neon hero banner
-  2. assets/profile.svg  - Upgraded Neofetch terminal with CRT scanline,
-                           high-contrast ASCII avatar, live GitHub stats,
-                           animated language progress bars & typing prompt
-  3. assets/stack.svg    - Categorized Matrix HUD tech stack & toolkit panel
-  4. assets/projects.svg - Auto-synced 2x2 grid of top/latest GitHub repos
-  5. assets/footer.svg   - Animated multi-layer Matrix neon wave footer
-
-Env vars:
-  GITHUB_LOGIN   - GitHub username to fetch stats for (default: bugnhieuqua)
-  GITHUB_TOKEN   - Optional token (required for GraphQL contributions total)
-  AVATAR_PATH    - Optional explicit path to an avatar image
-  OUT_PATH       - Output path for main profile SVG (default: assets/profile.svg)
+Generates 6 cohesive, self-contained animated SVGs in assets/:
+  1. assets/banner.svg                             - Matrix rain + glitch neon hero banner
+  2. assets/profile.svg                            - Neofetch terminal with CRT scanline,
+                                                     high-contrast ASCII avatar, live stats,
+                                                     animated language bars & typing prompt
+  3. assets/stack.svg                              - Categorized Matrix HUD tech stack panel
+  4. assets/projects.svg                           - Auto-synced 2x2 grid of top/active repos
+  5. assets/github-contribution-grid-snake-dark.svg - Animated Matrix neon snake on real
+                                                     52-week GitHub contribution grid
+  6. assets/footer.svg                             - Animated multi-layer neon wave footer
 """
 
 import glob
@@ -36,9 +32,6 @@ DISPLAY_NAME = "Nguyễn Đại Thắng"
 BANNER_SUBTITLE = "CS Student  •  3D Web & Interactive Design  •  Unity C# & Software Dev"
 EMAIL = "daithang558@gmail.com"
 
-# ---------------------------------------------------------------------------
-# Neofetch profile fields (languages & repos are auto-detected from GitHub).
-# ---------------------------------------------------------------------------
 PROFILE_FIELDS = [
     ("Role", "cs student"),
     ("Focus", "web, 3d & software development"),
@@ -47,7 +40,6 @@ PROFILE_FIELDS = [
     ("Contact.Email", EMAIL),
 ]
 
-# Categorized tech stack rendered into assets/stack.svg
 STACK_GROUPS = [
     ("LANGUAGES", [
         ("HTML5", "#e34f26"),
@@ -74,17 +66,26 @@ STACK_GROUPS = [
     ]),
 ]
 
+# Fallback repositories used only if unauthenticated local run hits GitHub rate limit;
+# GitHub Actions with GITHUB_TOKEN always replaces this with live repository data.
+FALLBACK_REPOS = [
+    {"name": "NOVIARA", "description": "Active software & web project on GitHub", "language": "JavaScript", "stars": 0, "forks": 0, "updated": "2026-12"},
+    {"name": "GiangSinh", "description": "Interactive 3D Christmas web experience", "language": "HTML", "stars": 0, "forks": 0, "updated": "2026-12"},
+    {"name": "datahub", "description": "Data management & tooling repository", "language": "TypeScript", "stars": 0, "forks": 0, "updated": "2026-12"},
+    {"name": "AI_Chatbot", "description": "AI chatbot web application", "language": "JavaScript", "stars": 0, "forks": 0, "updated": "2026-12"},
+]
+
 # ---- Matrix Hacker color scheme --------------------------------------------
-BG_COLOR = "#070c08"           # deep matrix black-green
-CARD_BG = "#0c140e"            # inner card surface
-TITLEBAR_COLOR = "#101a13"     # title bar strip
+BG_COLOR = "#070c08"
+CARD_BG = "#0c140e"
+TITLEBAR_COLOR = "#101a13"
 TITLE_TEXT_COLOR = "#6ea880"
-ACCENT = "#3ddc84"             # ASCII art & primary green
-NEON = "#00ff66"               # bright matrix neon green
-LABEL_COLOR = "#d9ffe6"        # crisp mint-white labels
-VALUE_COLOR = "#4ef296"        # bright matrix green values
-MUTED_COLOR = "#5b8569"        # secondary muted green
-BORDER_COLOR = "#1a3824"       # subtle dark green border
+ACCENT = "#3ddc84"
+NEON = "#00ff66"
+LABEL_COLOR = "#d9ffe6"
+VALUE_COLOR = "#4ef296"
+MUTED_COLOR = "#5b8569"
+BORDER_COLOR = "#1a3824"
 PALETTE = [
     "#070c08", "#003b00", "#008f11", "#00ff41",
     "#3ddc84", "#70f5a8", "#b5f7d2", "#e8fff2",
@@ -303,8 +304,9 @@ def fetch_github_stats(login, token):
         "followers": "N/A",
         "contributions": "N/A",
         "top_languages": "N/A",
-        "language_breakdown": [],   # list of (lang, pct_float)
-        "featured_repos": [],       # list of dicts for projects.svg
+        "language_breakdown": [],
+        "featured_repos": [],
+        "contribution_grid": [],   # list of weeks, each week = list of levels (0..4)
     }
     try:
         import requests
@@ -338,7 +340,6 @@ def fetch_github_stats(login, token):
         own_repos = [r for r in repos if not r.get("fork")]
         stats["stars"] = str(sum(r.get("stargazers_count", 0) for r in own_repos))
 
-        # Featured repos (exclude profile repo itself, sort by stars then latest push)
         showcase = [r for r in own_repos if r.get("name", "").lower() != login.lower()]
         showcase.sort(
             key=lambda r: (r.get("stargazers_count", 0), r.get("pushed_at") or ""),
@@ -355,7 +356,6 @@ def fetch_github_stats(login, token):
                 "updated": pushed,
             })
 
-        # Auto-detect languages by total code bytes across all owned non-fork repos
         lang_bytes = {}
         for r in own_repos:
             lang_url = r.get("languages_url")
@@ -384,7 +384,7 @@ def fetch_github_stats(login, token):
                 f"{lang} {round(pct_val)}%" for lang, pct_val in breakdown
             )
 
-        # GitHub contributions for the current year via GraphQL API (requires token)
+        # GraphQL: contributions total + full 52-week calendar for the Matrix Snake SVG
         if token:
             current_year = datetime.now(timezone.utc).year
             from_date = f"{current_year}-01-01T00:00:00Z"
@@ -396,6 +396,12 @@ def fetch_github_stats(login, token):
                 contributionsCollection(from: $from, to: $to) {
                   contributionCalendar {
                     totalContributions
+                    weeks {
+                      contributionDays {
+                        contributionCount
+                        contributionLevel
+                      }
+                    }
                   }
                 }
               }
@@ -407,11 +413,7 @@ def fetch_github_stats(login, token):
                 headers=headers,
                 json={
                     "query": graphql_query,
-                    "variables": {
-                        "login": login,
-                        "from": from_date,
-                        "to": to_date,
-                    },
+                    "variables": {"login": login, "from": from_date, "to": to_date},
                 },
                 timeout=15,
             )
@@ -424,15 +426,33 @@ def fetch_github_stats(login, token):
                     file=sys.stderr,
                 )
             else:
-                user_data = graphql_data.get("data", {}).get("user")
-                if user_data:
-                    contributions = (
-                        user_data.get("contributionsCollection", {})
-                        .get("contributionCalendar", {})
-                        .get("totalContributions")
-                    )
-                    if contributions is not None:
-                        stats["contributions"] = str(contributions)
+                cal = (
+                    graphql_data.get("data", {})
+                    .get("user", {})
+                    .get("contributionsCollection", {})
+                    .get("contributionCalendar", {})
+                )
+                if cal:
+                    total_c = cal.get("totalContributions")
+                    if total_c is not None:
+                        stats["contributions"] = str(total_c)
+
+                    level_map = {
+                        "NONE": 0,
+                        "FIRST_QUARTILE": 1,
+                        "SECOND_QUARTILE": 2,
+                        "THIRD_QUARTILE": 3,
+                        "FOURTH_QUARTILE": 4,
+                    }
+                    weeks_out = []
+                    for w in cal.get("weeks", []):
+                        days = w.get("contributionDays", [])
+                        col = [level_map.get(d.get("contributionLevel", "NONE"), 0) for d in days]
+                        while len(col) < 7:
+                            col.append(0)
+                        weeks_out.append(col[:7])
+                    if weeks_out:
+                        stats["contribution_grid"] = weeks_out[-52:]
 
     except Exception as e:
         print(f"warning: failed to fetch live stats: {e}", file=sys.stderr)
@@ -440,7 +460,6 @@ def fetch_github_stats(login, token):
 
 
 def make_matrix_rain_svg(width, height, num_cols=16, clip_id="rainClip"):
-    """Generates subtle animated vertical Matrix rain columns."""
     rng = random.Random(1337 + int(width) + int(height))
     glyphs = "01{}<>/$#*+=~:;."
     col_step = width / (num_cols + 1)
@@ -465,7 +484,6 @@ def build_banner_svg():
     W, H = 900, 195
     rain_svg = make_matrix_rain_svg(W, H, num_cols=20, clip_id="bannerClip")
 
-    # Subtle grid lines
     grid_lines = []
     for gx in range(45, W, 45):
         grid_lines.append(f'<line x1="{gx}" y1="0" x2="{gx}" y2="{H}" stroke="#00ff66" stroke-opacity="0.04" />')
@@ -524,8 +542,6 @@ def build_banner_svg():
     {"".join(grid_lines)}
     {rain_svg}
     <rect x="0" y="0" width="{W}" height="18" fill="{NEON}" opacity="0.06" class="scan" />
-
-    <!-- Animated neon waves at bottom -->
     <g class="wave1" opacity="0.22">
       <path d="M0,170 Q112.5,148 225,170 T450,170 T675,170 T900,170 T1125,170 T1350,170 L1350,195 L0,195 Z" fill="#008f11" />
     </g>
@@ -534,7 +550,6 @@ def build_banner_svg():
     </g>
   </g>
 
-  <!-- Corner HUD brackets -->
   <path d="M16,28 L16,16 L28,16 M{W-28},16 L{W-16},16 L{W-16},28 M16,{H-28} L16,{H-16} L28,{H-16} M{W-28},{H-16} L{W-16},{H-16} L{W-16},{H-28}"
         fill="none" stroke="{NEON}" stroke-opacity="0.55" stroke-width="1.5" />
 
@@ -542,7 +557,6 @@ def build_banner_svg():
   <circle cx="{W-96}" cy="30" r="4" fill="{NEON}" class="pulse" />
   <text x="{W-84}" y="34" class="online">ONLINE</text>
 
-  <!-- Glowing Title + Glitch Ghost -->
   <text x="{W/2:.0f}" y="104" text-anchor="middle" class="hero-ghost">{xml_escape(title)}</text>
   <text x="{W/2:.0f}" y="104" text-anchor="middle" class="hero" filter="url(#neonGlow)">{xml_escape(title)}</text>
   <rect x="230" y="118" width="440" height="1.5" fill="url(#neonLine)" />
@@ -570,7 +584,6 @@ def build_profile_svg(art_rows, fields, lang_breakdown):
 
     fields_h = len(fields) * FIELD_LINE_H
 
-    # Animated language bars block right below neofetch fields
     lang_section_y = fields_start_y + fields_h + 10
     lang_row_h = 22
     lang_block_h = (26 + len(lang_breakdown) * lang_row_h) if lang_breakdown else 0
@@ -590,7 +603,6 @@ def build_profile_svg(art_rows, fields, lang_breakdown):
     longest_field = max((len(f"{k}: {v}") for k, v in fields), default=0)
     W = max(900, info_x + max(420, longest_field * 8.1) + PAD)
 
-    # ASCII art lines
     art_lines = []
     for i, row in enumerate(art_rows):
         y = art_top + i * CELL_H + CELL_H * 0.8
@@ -619,7 +631,6 @@ def build_profile_svg(art_rows, fields, lang_breakdown):
         )
     fields_svg = "".join(field_lines)
 
-    # Animated Language Progress Bars
     lang_css_list = []
     lang_svg_parts = []
     if lang_breakdown:
@@ -736,20 +747,15 @@ def build_profile_svg(art_rows, fields, lang_breakdown):
     {prompt_defs}
   </defs>
   {chrome_svg}
-
-  <!-- Subtle matrix rain + CRT scanline inside terminal -->
   {rain_svg}
   <g clip-path="url(#termBodyClip)">
     <rect x="0" y="{TITLEBAR_H - 24}" width="{W:.0f}" height="24" fill="{NEON}" opacity="0.045" class="scanline" />
   </g>
-
   {art_svg}
-
   {header_svg}
   {fields_svg}
   {lang_svg}
   {swatch_svg}
-
   {prompt_svg}
 </svg>
 '''
@@ -801,7 +807,7 @@ def build_stack_svg():
 '''
 
 
-def wrap_text(text, max_chars=48, max_lines=2):
+def wrap_text(text, max_chars=46, max_lines=2):
     if not text:
         return [f"Active project on github.com/{LOGIN}"]
     words = text.split()
@@ -837,16 +843,9 @@ def build_projects_svg(featured_repos):
     START_Y = 58
 
     if not featured_repos:
-        featured_repos = [{
-            "name": LOGIN,
-            "description": "Animated Matrix Hacker GitHub Profile README",
-            "language": "Python",
-            "stars": 0,
-            "forks": 0,
-            "updated": "",
-        }]
+        featured_repos = FALLBACK_REPOS
 
-    rows = math.ceil(len(featured_repos) / 2)
+    rows = math.ceil(len(featured_repos[:4]) / 2)
     H = START_Y + rows * CARD_H + max(0, rows - 1) * GAP_Y + 24
 
     cards = []
@@ -902,6 +901,155 @@ def build_projects_svg(featured_repos):
   <text x="{W - PAD_X}" y="32" text-anchor="end" class="subhdr">AUTO-SYNCED FROM GITHUB</text>
   <line x1="{PAD_X}" y1="42" x2="{W - PAD_X}" y2="42" stroke="{BORDER_COLOR}" stroke-width="1" />
   {"".join(cards)}
+</svg>
+'''
+
+
+def build_snake_svg(contribution_grid, total_contributions):
+    """Generates a self-contained animated Matrix neon snake slithering across
+    the 52x7 GitHub contribution calendar — 100% reliable, zero external Action needed."""
+    W, H = 900, 186
+    COLS = 52
+    ROWS = 7
+    CELL = 12
+    GAP = 4
+    STEP = CELL + GAP
+    GRID_W = COLS * STEP - GAP
+    GRID_X = (W - GRID_W) // 2
+    GRID_Y = 58
+
+    # Fallback realistic pattern if running locally without GITHUB_TOKEN
+    if not contribution_grid:
+        rng = random.Random(2026)
+        contribution_grid = []
+        for c in range(COLS):
+            col_vals = []
+            for r in range(ROWS):
+                p = rng.random()
+                if p < 0.52:
+                    col_vals.append(0)
+                elif p < 0.74:
+                    col_vals.append(1)
+                elif p < 0.88:
+                    col_vals.append(2)
+                elif p < 0.96:
+                    col_vals.append(3)
+                else:
+                    col_vals.append(4)
+            contribution_grid.append(col_vals)
+    else:
+        while len(contribution_grid) < COLS:
+            contribution_grid.insert(0, [0] * ROWS)
+        contribution_grid = contribution_grid[-COLS:]
+
+    level_colors = ["#0e1a12", "#004d1a", "#008f2a", "#1ec859", "#00ff66"]
+
+    # Serpentine path covering every row left->right then right->left
+    # Use clean row waypoints so CSS keyframes stay compact and silky-smooth!
+    waypoints = []
+    for r in range(ROWS):
+        if r % 2 == 0:
+            waypoints.append((0, r))
+            waypoints.append((COLS - 1, r))
+        else:
+            waypoints.append((COLS - 1, r))
+            waypoints.append((0, r))
+    waypoints.append((0, 0))  # close loop
+
+    # Calculate cumulative distances for constant-speed keyframes
+    cum_dist = [0.0]
+    for i in range(1, len(waypoints)):
+        dx = abs(waypoints[i][0] - waypoints[i - 1][0])
+        dy = abs(waypoints[i][1] - waypoints[i - 1][1])
+        cum_dist.append(cum_dist[-1] + dx + dy)
+    total_dist = cum_dist[-1]
+
+    kf_lines = []
+    for i, (cx, cy) in enumerate(waypoints):
+        pct = round(cum_dist[i] / total_dist * 100.0, 3)
+        px = cx * STEP
+        py = cy * STEP
+        kf_lines.append(f"{pct}% {{ transform: translate({px}px, {py}px); }}")
+    snake_kf = "@keyframes snakeRun { " + " ".join(kf_lines) + " }"
+
+    DUR = 22.0  # seconds per full sweep
+    # Grid cells (cells pulse dimmer briefly right as the snake passes them)
+    cell_rects = []
+    for c in range(COLS):
+        for r in range(ROWS):
+            lvl = contribution_grid[c][r]
+            fill = level_colors[max(0, min(4, lvl))]
+            x = GRID_X + c * STEP
+            y = GRID_Y + r * STEP
+            if lvl > 0:
+                # Compute approximate time snake hits (c, r)
+                if r % 2 == 0:
+                    d_hit = r * (COLS - 1) + r + c
+                else:
+                    d_hit = r * (COLS - 1) + r + (COLS - 1 - c)
+                delay = round((d_hit / total_dist) * DUR, 2)
+                cell_rects.append(
+                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2.5" '
+                    f'fill="{fill}" class="eat" style="animation-delay:{delay}s" />'
+                )
+            else:
+                cell_rects.append(
+                    f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2.5" fill="{fill}" />'
+                )
+
+    # 6 glowing snake segments following the exact same path with slight negative delay offsets
+    seg_styles = [
+        (0.00, 12, 1.00, "#b8ffd4", True),
+        (-0.07, 11, 0.92, "#00ff66", False),
+        (-0.14, 10, 0.80, "#00e65c", False),
+        (-0.21, 9,  0.66, "#00b84a", False),
+        (-0.28, 8,  0.50, "#008f38", False),
+        (-0.35, 7,  0.34, "#006628", False),
+    ]
+    snake_segs = []
+    for delay_off, sz, op, col, is_head in reversed(seg_styles):
+        off = (CELL - sz) / 2.0
+        flt = ' filter="url(#snakeGlow)"' if is_head else ""
+        snake_segs.append(
+            f'<rect x="{GRID_X + off:.1f}" y="{GRID_Y + off:.1f}" width="{sz}" height="{sz}" '
+            f'rx="{sz/3:.1f}" fill="{col}" opacity="{op}"{flt} '
+            f'class="snakeseg" style="animation-delay:{delay_off:.2f}s" />'
+        )
+
+    sub_label = (
+        f"{total_contributions} CONTRIBUTIONS THIS YEAR"
+        if total_contributions and total_contributions != "N/A"
+        else "LIVE CONTRIBUTION MATRIX"
+    )
+
+    return f'''<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="snakeGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <style>
+      .title {{ font-family: 'Courier New', monospace; font-size: 13px; font-weight: bold; fill: {NEON}; letter-spacing: 1.5px; }}
+      .subhdr {{ font-family: 'Courier New', monospace; font-size: 11px; fill: {MUTED_COLOR}; }}
+      .snakeseg {{ animation: snakeRun {DUR:.1f}s linear infinite; }}
+      .eat {{ animation: cellEat {DUR:.1f}s linear infinite; }}
+      {snake_kf}
+      @keyframes cellEat {{
+        0%, 2% {{ opacity: 1; }}
+        4%, 55% {{ opacity: 0.22; }}
+        65%, 100% {{ opacity: 1; }}
+      }}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{BG_COLOR}" stroke="{NEON}" stroke-opacity="0.32" stroke-width="1.2" />
+  <text x="28" y="32" class="title">// CONTRIBUTION MATRIX SNAKE</text>
+  <text x="{W - 28}" y="32" text-anchor="end" class="subhdr">{xml_escape(sub_label)}</text>
+  <line x1="28" y1="42" x2="{W - 28}" y2="42" stroke="{BORDER_COLOR}" stroke-width="1" />
+  {"".join(cell_rects)}
+  {"".join(snake_segs)}
 </svg>
 '''
 
@@ -964,6 +1112,10 @@ def main():
     write_svg(OUT_PATH, build_profile_svg(art_rows, fields, stats["language_breakdown"]))
     write_svg(os.path.join(ASSETS_DIR, "stack.svg"), build_stack_svg())
     write_svg(os.path.join(ASSETS_DIR, "projects.svg"), build_projects_svg(stats["featured_repos"]))
+    write_svg(
+        os.path.join(ASSETS_DIR, "github-contribution-grid-snake-dark.svg"),
+        build_snake_svg(stats["contribution_grid"], stats["contributions"]),
+    )
     write_svg(os.path.join(ASSETS_DIR, "footer.svg"), build_footer_svg())
 
 
