@@ -1,0 +1,25 @@
+<svg width="440" height="114" viewBox="0 0 440 114" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .reponame { font-family: 'Courier New', monospace; font-size: 14.5px; font-weight: bold; fill: #00ff66; }
+      .tag { font-family: 'Courier New', monospace; font-size: 9px; font-weight: bold; fill: #3ddc84; letter-spacing: 0.8px; }
+      .desc { font-family: 'Courier New', monospace; font-size: 11.5px; fill: #d9ffe6; opacity: 0.88; }
+      .meta { font-family: 'Courier New', monospace; font-size: 11px; fill: #3ddc84; }
+      .meta-muted { font-family: 'Courier New', monospace; font-size: 10.5px; fill: #5b8569; }
+      .wrap { animation: fadeUp 0.55s ease-out 0.28s both; }
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+  </defs>
+  <g class="wrap">
+    <rect x="1" y="1" width="438" height="112" rx="10" fill="#070c08" stroke="#00ff66" stroke-opacity="0.34" stroke-width="1.2" />
+    <rect x="2" y="2" width="436" height="3" rx="1.5" fill="#00ff66" opacity="0.55" />
+    <text x="18" y="30" class="reponame">&gt;_ datahub</text>
+    <rect x="368" y="16" width="54" height="17" rx="8.5" fill="#0d2616" stroke="#00ff66" stroke-opacity="0.4" stroke-width="0.8" />
+    <text x="395" y="28" text-anchor="middle" class="tag">OPEN ↗</text>
+    <text x="18" y="52" class="desc">Data management &amp; tooling repository</text>
+    <circle cx="22" cy="95" r="4" fill="#3178c6" />
+    <text x="32" y="99" class="meta">TypeScript</text>
+    <text x="142" y="99" class="meta">★ 0   ⑂ 0</text>
+    <text x="424" y="99" text-anchor="end" class="meta-muted">Updated 2026-12</text>
+  </g>
+</svg>
