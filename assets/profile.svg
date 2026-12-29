@@ -182,5 +182,5 @@
       <text x="77.0" y="594" class="promptcmd" clip-path="url(#promptClip2)" textLength="288.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve">building interactive experiences</text>
   <rect x="77.0" y="580.0" width="8" height="16" class="promptcursor" />
   <line x1="32" y1="612" x2="868" y2="612" stroke="#1a3824" stroke-width="1" />
-  <text x="32" y="630" class="quote">/* Simplicity is the soul of efficiency. — Austin Freeman */</text>
+  <text x="32" y="630" class="quote">/* Make it work, make it right, make it fast. — Kent Beck */</text>
 </svg>
