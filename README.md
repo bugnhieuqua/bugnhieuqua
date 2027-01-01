@@ -24,10 +24,10 @@
 <!-- REPOS_START -->
 <p align="center">
   <a href="https://github.com/bugnhieuqua/Video"><img src="./assets/repo-1.svg" alt="Video" width="49%" /></a>
-  <a href="https://github.com/bugnhieuqua/Slide-PPT"><img src="./assets/repo-2.svg" alt="Slide-PPT" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/DT"><img src="./assets/repo-2.svg" alt="DT" width="49%" /></a>
   <br />
-  <a href="https://github.com/bugnhieuqua/CODE-SQL"><img src="./assets/repo-3.svg" alt="CODE-SQL" width="49%" /></a>
-  <a href="https://github.com/bugnhieuqua/LoiChucNoel"><img src="./assets/repo-4.svg" alt="LoiChucNoel" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/Slide-PPT"><img src="./assets/repo-3.svg" alt="Slide-PPT" width="49%" /></a>
+  <a href="https://github.com/bugnhieuqua/CODE-SQL"><img src="./assets/repo-4.svg" alt="CODE-SQL" width="49%" /></a>
 </p>
 <!-- REPOS_END -->
 
